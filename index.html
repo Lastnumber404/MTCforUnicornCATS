@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTCforUnicornCATS v2.2.2.0 — BVE Trainsim 6 / 5.8 用 PS2 MTC プラグイン</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    /* Realistic LED glow states */
+    .led-off {
+      background: radial-gradient(circle at 35% 35%, #334155 0%, #1e293b 65%, #0f172a 100%);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7);
+      border-color: #334155;
+    }
+    .led-white {
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.92), 0 0 36px rgba(226, 232, 240, 0.45), inset 0 1px 3px rgba(255, 255, 255, 0.95);
+      border-color: #ffffff;
+    }
+    .led-green {
+      background: radial-gradient(circle at 35% 35%, #bbf7d0 0%, #22c55e 55%, #15803d 100%);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.85), 0 0 36px rgba(34, 197, 94, 0.35), inset 0 1px 3px rgba(255, 255, 255, 0.7);
+      border-color: #4ade80;
+    }
+    .led-yellow {
+      background: radial-gradient(circle at 35% 35%, #fef9c3 0%, #eab308 55%, #a16207 100%);
+      box-shadow: 0 0 18px rgba(234, 179, 8, 0.85), 0 0 36px rgba(234, 179, 8, 0.35), inset 0 1px 3px rgba(255, 255, 255, 0.7);
+      border-color: #facc15;
+    }
+    .led-red {
+      background: radial-gradient(circle at 35% 35%, #fecaca 0%, #ef4444 55%, #b91c1c 100%);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.85), 0 0 36px rgba(239, 68, 68, 0.35), inset 0 1px 3px rgba(255, 255, 255, 0.7);
+      border-color: #f87171;
+    }
+    .cats-grid-bg {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 6px 6px;
+    }
+  </style>
+</head>
+<body id="top" class="antialiased selection:bg-teal-500/30 selection:text-teal-200">
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="#top" class="flex items-center gap-2.5 text-slate-100 hover:text-white transition">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal-500 to-sky-600 text-xs font-extrabold text-slate-950 shadow-sm">MTC</span>
+        <span class="text-sm sm:text-base font-bold tracking-tight">MTCforUnicornCATS</span>
+        <span class="hidden sm:inline-flex items-center rounded-full border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 text-xs font-semibold text-teal-300">v2.2.2.0</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#specs" class="hover:text-teal-300 transition">仕様</a>
+        <a href="#simulator" class="hover:text-teal-300 transition">ランプ連動</a>
+        <a href="#install" class="hover:text-teal-300 transition">導入手順</a>
+        <a href="#faq" class="hover:text-teal-300 transition">FAQ</a>
+      </nav>
+      <button type="button" id="nav-download-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-500 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-950 hover:bg-teal-400 active:scale-[0.98] transition shadow-sm">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+        <span>ダウンロード</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 space-y-16">
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 p-6 sm:p-10 shadow-xl">
+      <div class="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-teal-500/10 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-sky-500/10 blur-3xl"></div>
+
+      <div class="relative z-10 max-w-3xl">
+        <div class="mb-4 flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span class="rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-teal-300">BVE Trainsim 6 / 5.8 対応</span>
+          <span class="rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-sky-300">WinUSB 標準署名ドライバ対応</span>
+          <span class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-slate-300">テストモード不要・単体DLL</span>
+          <span class="rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-rose-200">Unicorn式C-ATSプラグイン専用</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+          MTCforUnicornCATS
+        </h1>
+        <p class="mt-4 text-sm sm:text-base leading-relaxed text-slate-300">
+          PlayStation 2 用マルチトレインコントローラ（MTC）を BVE Trainsim 6 / 5.8 で使用するための単体動作入力プラグインです。
+          Windows 標準の署名済み WinUSB ドライバと直接通信するため、ドライバー署名強制の無効化や外部 DLL を必要とせず、
+          戸閉ランプおよび Unicorn式C-ATS プラグインの C-ATS / 1号型ATS ランプのリアルタイム同期点灯に対応しています。
+        </p>
+        <div class="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm text-rose-200 leading-relaxed">
+          <strong class="text-rose-100">対応プラグインに関するご注意：</strong>本プラグインは <strong class="text-white">Unicorn式C-ATS プラグイン専用</strong>です。<strong class="text-white">NNN2 やその他の保安装置プラグインでは動作しません。</strong>
+        </div>
+
+        <!-- Primary Download CTAs -->
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <button type="button" id="hero-zip-btn" class="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-teal-400 active:scale-[0.99] transition shadow-lg shadow-teal-500/20">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+            <span>リリース ZIP をダウンロード (v2.2.2.0)</span>
+          </button>
+          <button type="button" id="hero-pdf-btn" class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-3 text-sm font-semibold text-slate-200 hover:border-slate-500 hover:bg-slate-800 active:scale-[0.99] transition">
+            <svg class="h-4 w-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            <span>導入マニュアル PDF</span>
+          </button>
+        </div>
+
+        <!-- Release Meta -->
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-800/80 pt-5 text-xs text-slate-400">
+          <span>バージョン: <strong class="text-slate-200">2.2.2.0</strong></span>
+          <span>提供者: <strong class="text-slate-200">LastNumber404</strong></span>
+          <span>更新日時: <strong class="text-slate-200">2026年12月13日 08:54 (JST)</strong></span>
+          <span>同梱: <strong class="text-slate-200">DLL / 導入PDF / README</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Specs Section -->
+    <section id="specs" class="scroll-mt-20">
+      <div class="mb-5">
+        <h2 class="text-xl sm:text-2xl font-bold text-white">動作環境・主な特長</h2>
+        <p class="mt-1 text-sm text-slate-400">外部ライブラリやBveEX・BIDSに依存せず、DLL 1ファイルのみで完結します（Unicorn式C-ATS プラグイン専用／NNN2・その他プラグイン非対応）。</p>
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-teal-400">対応ソフト</div>
+          <div class="mt-1.5 text-sm font-bold text-white">BVE Trainsim 6 / 5.8</div>
+          <div class="mt-1 text-xs text-slate-400">BVE6 (64bit) および BVE5.8 (32bit) に対応</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-teal-400">対応 OS</div>
+          <div class="mt-1.5 text-sm font-bold text-white">Windows 10 / 11</div>
+          <div class="mt-1 text-xs text-slate-400">テストモード・ドライバ署名強制の無効化は不要</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-teal-400">対応機器</div>
+          <div class="mt-1.5 text-sm font-bold text-white">PS2 Multi Train Controller</div>
+          <div class="mt-1 font-mono-code text-xs text-slate-300">VID:1C06 / PID:77A7</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-teal-400">必要ファイル</div>
+          <div class="mt-1.5 font-mono-code text-xs font-bold text-white">MTCforUnicornCATS.dll</div>
+          <div class="mt-1 text-xs text-slate-400">単体動作（LibUsbDotNet / BIDS / BveEX 不要）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Lamp Simulator + Spec Table -->
+    <section id="simulator" class="scroll-mt-20 space-y-6">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-white">ランプ連動シミュレータ・仕様</h2>
+        <p class="mt-1 text-sm text-slate-400">
+          BVE 本体の戸閉状態および ATS パネル配列を直接参照し、MTC 本体のランプを制御します。下のボタンで実機と同等の点灯・点滅動作（250ms / 500ms 同期）を確認できます。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Hardware Lamp Preview Panel -->
+        <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900/90 p-5 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
+              <span class="font-semibold text-slate-300">MTC 本体ランプ プレビュー</span>
+              <span id="sim-bitmask" class="font-mono-code rounded bg-slate-950 px-2 py-0.5 text-teal-300 border border-slate-800">0x11</span>
+            </div>
+
+            <!-- Simulated MTC LED housing -->
+            <div class="rounded-xl border border-slate-700/80 bg-slate-950 p-5 flex items-center justify-around">
+              <div class="flex flex-col items-center gap-2.5">
+                <div id="led-door" class="h-12 w-12 rounded-full border-2 led-white transition-all duration-75"></div>
+                <span class="text-xs font-bold tracking-wider text-slate-300">戸閉</span>
+              </div>
+              <div class="h-14 w-px bg-slate-800"></div>
+              <div class="flex flex-col items-center gap-2.5">
+                <div id="led-ats" class="h-12 w-12 rounded-full border-2 led-green transition-all duration-75"></div>
+                <span class="text-xs font-bold tracking-wider text-slate-300">ATS</span>
+              </div>
+            </div>
+
+            <!-- Mini C-ATS / 1号型ATS Indicator -->
+            <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950 cats-grid-bg p-4 text-center">
+              <div id="sim-mode-label" class="text-[11px] font-bold tracking-widest text-emerald-400 uppercase">C-ATS</div>
+              <div id="sim-display-text" class="mt-1 font-mono-code text-3xl font-extrabold text-emerald-400 tracking-wider">75</div>
+              <div id="sim-status-desc" class="mt-2 text-xs text-slate-400">緑速度表示 — ATSランプ 緑常時点灯</div>
+            </div>
+          </div>
+
+          <!-- Door Toggle -->
+          <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-3">
+            <div>
+              <div class="text-xs font-bold text-slate-200">戸閉状態（全扉閉扉）</div>
+              <div id="door-state-label" class="text-[11px] text-slate-100">閉扉中（戸閉ランプ 白点灯）</div>
+            </div>
+            <button type="button" id="toggle-door-btn" aria-pressed="true" class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-200 transition-colors focus:outline-none">
+              <span id="toggle-door-knob" class="inline-block h-4 w-4 translate-x-6 rounded-full bg-slate-900 shadow transition-transform"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Preset State Controls -->
+        <div class="lg:col-span-7 rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+          <div class="text-xs font-semibold text-slate-400 mb-3">運転状態・区間を選択</div>
+          <div id="sim-presets" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+          <p class="mt-4 text-xs leading-relaxed text-slate-400">
+            ※ PS2 MTC（<code class="font-mono-code text-slate-300">1C06:77A7</code>）は単一の3色ATS LED（緑/黄/赤の排他制御）と戸閉ランプを搭載しています。
+            浅草線の停車予告表示（<code class="font-mono-code text-slate-300">panel[40]</code>）は仕様上 ATS ランプ対象外です。なお、ATS ランプ連動は <strong class="text-slate-200">Unicorn式C-ATS プラグイン専用</strong>であり、NNN2 やその他のプラグインでは動作しません。
+          </p>
+        </div>
+      </div>
+
+      <!-- Lamp Specification Table -->
+      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-900 text-xs uppercase text-slate-300 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3 font-bold">運転状態・区間</th>
+              <th class="px-4 py-3 font-bold">C-ATS / 1号型ATS 表示状態</th>
+              <th class="px-4 py-3 font-bold">MTC ランプ動作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/70 text-slate-300">
+            <tr class="hover:bg-slate-800/30">
+              <td class="px-4 py-3 font-semibold text-white">戸閉状態</td>
+              <td class="px-4 py-3">全扉閉扉時（全区間共通）</td>
+              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-white/15 px-2.5 py-0.5 text-xs font-bold text-white border border-white/35">戸閉ランプ 点灯（白）</span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/30">
+              <td class="px-4 py-3 font-semibold text-white">C-ATS 通常走行</td>
+              <td class="px-4 py-3">緑速度表示、または中段無表示</td>
+              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-300 border border-emerald-500/30">緑 常時点灯</span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/30">
+              <td class="px-4 py-3 font-semibold text-white">C-ATS NC / 停P（緑）</td>
+              <td class="px-4 py-3"><code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">NC</code> 点滅（250ms）・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">停P</code> 点滅（500ms）</td>
+              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-300 border border-emerald-500/30">緑 同期点滅</span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/30">
+              <td class="px-4 py-3 font-semibold text-white">C-ATS オレンジ表示</td>
+              <td class="px-4 py-3">橙速度・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">L</code>・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">P接近</code>・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">停P</code>（橙）</td>
+              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-yellow-500/15 px-2.5 py-0.5 text-xs font-bold text-yellow-300 border border-yellow-500/30">黄 点灯 / 同期点滅</span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/30">
+              <td class="px-4 py-3 font-semibold text-white">C-ATS 赤表示</td>
+              <td class="px-4 py-3">赤 <code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">NC</code>・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">7.5</code>・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">15</code>・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">P</code>（赤）</td>
+              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-rose-500/15 px-2.5 py-0.5 text-xs font-bold text-rose-300 border border-rose-500/30">赤 点灯 / 同期点滅</span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/30">
+              <td class="px-4 py-3 font-semibold text-white">1号型ATS 区間</td>
+              <td class="px-4 py-3">制限45（黄）/ 制限15（赤）</td>
+              <td class="px-4 py-3">
+                <span class="inline-flex rounded-md bg-yellow-500/15 px-2 py-0.5 text-xs font-bold text-yellow-300 border border-yellow-500/30">黄</span>
+                <span class="mx-1 text-slate-500">/</span>
+                <span class="inline-flex rounded-md bg-rose-500/15 px-2 py-0.5 text-xs font-bold text-rose-300 border border-rose-500/30">赤 点灯</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Installation Guide with Interactive Checklist -->
+    <section id="install" class="scroll-mt-20 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">導入手順</h2>
+          <p class="mt-1 text-sm text-slate-400">4ステップで導入完了します。各手順のチェックボックスで進捗を確認できます。</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-xs font-semibold text-slate-300"><span id="progress-count">0</span> / 4 完了</div>
+          <div class="h-2 w-28 overflow-hidden rounded-full bg-slate-800">
+            <div id="progress-bar" class="h-full w-0 bg-teal-400 transition-all duration-300"></div>
+          </div>
+          <button type="button" id="reset-progress-btn" class="text-xs text-slate-400 hover:text-slate-200 underline">リセット</button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Step 1 -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 flex items-start gap-4">
+          <input type="checkbox" id="step-check-1" class="step-check mt-1 h-5 w-5 rounded border-slate-600 bg-slate-950 text-teal-500 focus:ring-teal-500 cursor-pointer shrink-0">
+          <div class="flex-1 min-w-0">
+            <label for="step-check-1" class="block text-base font-bold text-white cursor-pointer">
+              1. ZIP ファイルのブロック解除と展開
+            </label>
+            <p class="mt-1.5 text-sm text-slate-300 leading-relaxed">
+              ダウンロードした ZIP ファイルを右クリックして<strong class="text-white">「プロパティ」</strong>を開き、
+              画面下部のセキュリティ項目にある<strong class="text-white">「許可する」</strong>にチェックを入れて「OK」を押してから展開してください。
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 flex items-start gap-4">
+          <input type="checkbox" id="step-check-2" class="step-check mt-1 h-5 w-5 rounded border-slate-600 bg-slate-950 text-teal-500 focus:ring-teal-500 cursor-pointer shrink-0">
+          <div class="flex-1 min-w-0">
+            <label for="step-check-2" class="block text-base font-bold text-white cursor-pointer">
+              2. 初回のみ：WinUSB ドライバの適用（Zadig）
+            </label>
+            <p class="mt-1.5 text-sm text-slate-300 leading-relaxed">
+              未設定の PC で初めて MTC を接続する場合のみ、フリーソフト
+              <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer" class="font-bold text-teal-400 underline hover:text-teal-300">Zadig（公式サイト: https://zadig.akeo.ie/）</a>
+              を管理者として起動し、上部メニュー「Options」→「List All Devices」を有効にします。
+              一覧から USB ID が <code class="font-mono-code rounded bg-slate-950 px-1.5 py-0.5 text-xs text-teal-300 border border-slate-700">1C06 77A7</code> のデバイスを選び、
+              ドライバ先に Microsoft 署名済みの <strong class="text-white">WinUSB</strong> を指定して「Install Driver / Replace Driver」を実行してください。
+            </p>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/40 bg-teal-500/10 px-3 py-1.5 text-xs font-bold text-teal-300 hover:bg-teal-500/20 transition">
+                <span>Zadig 公式サイトを開く</span>
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+              <button type="button" data-copy="1C06 77A7" class="copy-btn inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition">
+                <span>USB ID をコピー (1C06 77A7)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 flex items-start gap-4">
+          <input type="checkbox" id="step-check-3" class="step-check mt-1 h-5 w-5 rounded border-slate-600 bg-slate-950 text-teal-500 focus:ring-teal-500 cursor-pointer shrink-0">
+          <div class="flex-1 min-w-0">
+            <label for="step-check-3" class="block text-base font-bold text-white cursor-pointer">
+              3. DLL を Input Devices フォルダへ配置
+            </label>
+            <p class="mt-1.5 text-sm text-slate-300 leading-relaxed">
+              展開した <code class="font-mono-code text-xs text-slate-200">MTCforUnicornCATS.dll</code> を、BVE の入力デバイスフォルダへコピーします。BVE6 の標準配置先は次の通りです。
+            </p>
+            <div class="mt-3 flex flex-col sm:flex-row sm:items-center gap-2 rounded-lg border border-slate-800 bg-slate-950 p-3">
+              <code class="font-mono-code text-xs text-teal-300 break-all flex-1">ドキュメント\BveTs\Settings\Input Devices\MTCforUnicornCATS.dll</code>
+              <button type="button" data-copy="ドキュメント\BveTs\Settings\Input Devices\MTCforUnicornCATS.dll" class="copy-btn shrink-0 rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition">
+                パスをコピー
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 flex items-start gap-4">
+          <input type="checkbox" id="step-check-4" class="step-check mt-1 h-5 w-5 rounded border-slate-600 bg-slate-950 text-teal-500 focus:ring-teal-500 cursor-pointer shrink-0">
+          <div class="flex-1 min-w-0">
+            <label for="step-check-4" class="block text-base font-bold text-white cursor-pointer">
+              4. BVE の設定画面でプラグインを有効化
+            </label>
+            <p class="mt-1.5 text-sm text-slate-300 leading-relaxed">
+              MTC を USB 接続した状態で BVE を起動し、設定メニューの<strong class="text-white">「入力デバイス」</strong>から
+              <code class="font-mono-code text-xs text-slate-200">MTCforUnicornCATS</code> にチェックを入れます。
+              「設定」ボタンから各ボタン（S・D・A・A2・B・C・START・SELECT）の割当変更も可能です。
+            </p>
+            <div class="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200 leading-relaxed">
+              <strong>競合に注意：</strong>他の MTC 用入力プラグイン（<code class="font-mono-code">TS_PS2MTCP5B5interface.dll</code> など）が有効なままだと USB 通信が競合します。旧プラグインのチェックを外してからご使用ください。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ / Troubleshooting -->
+    <section id="faq" class="scroll-mt-20 space-y-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-white">トラブルシューティング・FAQ</h2>
+        <p class="mt-1 text-sm text-slate-400">よくある質問と対処法をまとめています。</p>
+      </div>
+      <div id="faq-list" class="space-y-2.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-slate-800/80 bg-slate-950/70">
+    <div class="mx-auto flex max-w-5xl flex-col sm:flex-row items-center justify-between gap-3 px-4 py-6 sm:px-6 text-xs text-slate-400">
+      <div>
+        <strong class="text-slate-200">MTCforUnicornCATS v2.2.2.0</strong> — Copyright &copy; 2026 LastNumber404
+      </div>
+      <div class="flex items-center gap-4">
+        <span>更新: 2026年12月13日 08:54 (JST)</span>
+        <a href="#top" class="text-teal-400 hover:text-teal-300 transition">ページ上部へ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 rounded-xl border border-teal-500/40 bg-slate-900/95 px-4 py-3 text-xs sm:text-sm font-medium text-slate-100 shadow-2xl backdrop-blur transition-all duration-200 max-w-sm"></div>
+
+  <script>
+    // GitHub Pages / Releases 公開時のファイル名設定
+    // index.html と同じフォルダに ZIP / PDF を配置すればそのまま動作します。
+    // GitHub Releases の直接URLへ差し替えることも可能です。
+    const RELEASE_FILES = {
+      zip: 'MTCforUnicornCATS_v2.2.2_Release.zip',
+      pdf: 'MTCforUnicornCATS_導入マニュアル.pdf'
+    };
+
+    const SIM_PRESETS = [
+      {
+        id: 'cats-normal',
+        label: 'C-ATS 通常走行 (緑速度)',
+        badge: '緑 常時点灯',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        mode: 'C-ATS',
+        display: '75',
+        displayColor: 'text-emerald-400',
+        ledColor: 'green',
+        blinkMs: 0,
+        bitVal: 0x01,
+        desc: '緑速度表示 — ATSランプ 緑常時点灯'
+      },
+      {
+        id: 'cats-blank',
+        label: 'C-ATS 中段無表示',
+        badge: '緑 常時点灯',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        mode: 'C-ATS',
+        display: '---',
+        displayColor: 'text-slate-500',
+        ledColor: 'green',
+        blinkMs: 0,
+        bitVal: 0x01,
+        desc: '中段無表示時でも C-ATS 区間は緑常時点灯（v2.2.2.0）'
+      },
+      {
+        id: 'cats-nc-green',
+        label: 'C-ATS NC 点滅',
+        badge: '緑 同期点滅 250ms',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        mode: 'C-ATS',
+        display: 'NC',
+        displayColor: 'text-emerald-400',
+        ledColor: 'green',
+        blinkMs: 250,
+        bitVal: 0x01,
+        desc: 'NC 点滅（250ms）— C_ATS.dll と同期して緑点滅'
+      },
+      {
+        id: 'cats-stop-p-green',
+        label: 'C-ATS 停P（緑）',
+        badge: '緑 同期点滅 500ms',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        mode: 'C-ATS',
+        display: '停P',
+        displayColor: 'text-emerald-400',
+        ledColor: 'green',
+        blinkMs: 500,
+        bitVal: 0x01,
+        desc: '停P 緑点滅（500ms）— C_ATS.dll と同期して緑点滅'
+      },
+      {
+        id: 'cats-orange',
+        label: 'C-ATS オレンジ (橙速度 / P接近)',
+        badge: '黄 点灯 / 点滅',
+        badgeClass: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30',
+        mode: 'C-ATS',
+        display: '45 / P接近',
+        displayColor: 'text-amber-400',
+        ledColor: 'yellow',
+        blinkMs: 500,
+        bitVal: 0x02,
+        desc: '橙速度・L・P接近・停P（橙）— 黄点灯 / 同期点滅'
+      },
+      {
+        id: 'cats-red',
+        label: 'C-ATS 赤表示 (赤NC / 7.5 / 15 / P)',
+        badge: '赤 点灯 / 点滅',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        mode: 'C-ATS',
+        display: '15 / P',
+        displayColor: 'text-rose-400',
+        ledColor: 'red',
+        blinkMs: 250,
+        bitVal: 0x03,
+        desc: '赤NC・7.5・15・P（赤）— 赤点灯 / 同期点滅'
+      },
+      {
+        id: 'ats1-45',
+        label: '1号型ATS 制限45',
+        badge: '黄 点灯',
+        badgeClass: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30',
+        mode: '1号型ATS',
+        display: '45',
+        displayColor: 'text-yellow-400',
+        ledColor: 'yellow',
+        blinkMs: 0,
+        bitVal: 0x02,
+        desc: '1号型ATS 制限45（panel[11]）— 黄点灯'
+      },
+      {
+        id: 'ats1-15',
+        label: '1号型ATS 制限15',
+        badge: '赤 点灯',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        mode: '1号型ATS',
+        display: '15',
+        displayColor: 'text-rose-400',
+        ledColor: 'red',
+        blinkMs: 0,
+        bitVal: 0x03,
+        desc: '1号型ATS 制限15（panel[12]）— 赤点灯'
+      }
+    ];
+
+    const FAQ_ITEMS = [
+      {
+        q: 'NNN2 やその他の保安装置プラグインでも動作しますか？',
+        a: 'いいえ、動作しません。本プラグインは Unicorn式C-ATS プラグイン専用です。NNN2 をはじめとするその他の保安装置プラグインには対応しておらず、ランプ連動等は動作しません。'
+      },
+      {
+        q: '「Multi Train Controller が見つかりませんでした」と表示されます',
+        a: 'USB ケーブルを差し直し、Windows のデバイスマネージャーで USB ID 1C06:77A7 に WinUSB ドライバが適用されているか確認してください。初回接続時は Zadig でのドライバ適用が必要です。'
+      },
+      {
+        q: 'BVE の入力デバイス一覧に MTCforUnicornCATS が出てきません',
+        a: 'ダウンロードした ZIP ファイルを展開する前にブロック解除を行っていない可能性があります。ZIP（または展開後の MTCforUnicornCATS.dll）を右クリック →「プロパティ」→「許可する」にチェックを入れて OK を押してください。'
+      },
+      {
+        q: 'レバーは動くのにランプが光りません',
+        a: 'ランプはシナリオ読み込み後に自動同期されます。また、浅草線の停車予告表示（panel[40]）は仕様上 ATS ランプの対象外となっています。'
+      },
+      {
+        q: 'USB ID（1C06:77A7）は他の個体や別のパソコンでも同じですか？',
+        a: 'はい、同じです。VID（1C06）と PID（77A7）は PS2 マルチトレインコントローラ本体に書き込まれている機種固有の値のため、別の個体・別PCでも同じ ID で認識されます。'
+      },
+      {
+        q: '既存の MTC プラグインから乗り換える際の注意点はありますか？',
+        a: 'TS_PS2MTCP5B5interface.dll などの旧プラグインが有効なままだと USB 通信が競合します。BVE の入力デバイス設定で旧プラグインのチェックを外してから MTCforUnicornCATS を有効にしてください。'
+      }
+    ];
+
+    // App State
+    let doorClosed = true;
+    let activePresetId = 'cats-normal';
+    let blinkTimer = null;
+    let blinkPhaseOn = true;
+    let toastTimer = null;
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-4');
+      }, 3200);
+    }
+
+    function triggerReleaseDownload(fileKey, label) {
+      const target = RELEASE_FILES[fileKey];
+      const proto = window.location.protocol;
+      const isHosted = (proto === 'http:' || proto === 'https:') && window.location.hostname !== '';
+      if (isHosted) {
+        const a = document.createElement('a');
+        a.href = new URL(target, window.location.href).href;
+        if (fileKey === 'zip') {
+          a.setAttribute('download', target);
+        } else {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(label + ' のダウンロードを開始しました');
+      } else {
+        showToast('GitHub Pages に ' + target + ' を同階層配置するとここから直接ダウンロードできます');
+      }
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('コピーしました: ' + text);
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('コピーしました: ' + text);
+      } catch (e) {
+        showToast('クリップボードへのコピーに失敗しました');
+      }
+      ta.remove();
+    }
+
+    function renderSimulator() {
+      const preset = SIM_PRESETS.find((p) => p.id === activePresetId) || SIM_PRESETS[0];
+      const doorLed = document.getElementById('led-door');
+      const atsLed = document.getElementById('led-ats');
+      const bitmaskEl = document.getElementById('sim-bitmask');
+      const modeEl = document.getElementById('sim-mode-label');
+      const dispEl = document.getElementById('sim-display-text');
+      const descEl = document.getElementById('sim-status-desc');
+      const doorBtn = document.getElementById('toggle-door-btn');
+      const doorKnob = document.getElementById('toggle-door-knob');
+      const doorLabel = document.getElementById('door-state-label');
+
+      // Door LED
+      doorLed.className = 'h-12 w-12 rounded-full border-2 transition-all duration-75 ' + (doorClosed ? 'led-white' : 'led-off');
+      doorBtn.setAttribute('aria-pressed', String(doorClosed));
+      doorBtn.className = 'relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ' + (doorClosed ? 'bg-slate-200' : 'bg-slate-700');
+      doorKnob.className = 'inline-block h-4 w-4 rounded-full shadow transition-transform ' + (doorClosed ? 'translate-x-6 bg-slate-900' : 'translate-x-1 bg-white');
+      doorLabel.textContent = doorClosed ? '閉扉中（戸閉ランプ 白点灯）' : '開扉中（戸閉ランプ消灯）';
+      doorLabel.className = 'text-[11px] ' + (doorClosed ? 'text-slate-100' : 'text-slate-400');
+
+      // ATS LED (with blink phase)
+      const atsOn = preset.blinkMs === 0 || blinkPhaseOn;
+      const ledClass = atsOn ? ('led-' + preset.ledColor) : 'led-off';
+      atsLed.className = 'h-12 w-12 rounded-full border-2 transition-all duration-75 ' + ledClass;
+
+      // Display readout
+      modeEl.textContent = preset.mode;
+      dispEl.textContent = preset.display;
+      dispEl.className = 'mt-1 font-mono-code text-3xl font-extrabold tracking-wider transition-opacity duration-75 ' + preset.displayColor + (atsOn ? ' opacity-100' : ' opacity-25');
+      descEl.textContent = preset.desc;
+
+      // Bitmask (0x10 for door + ats bits)
+      const mask = (doorClosed ? 0x10 : 0x00) | (atsOn ? preset.bitVal : 0x00);
+      bitmaskEl.textContent = 'bRequest=0x50 / 0x' + mask.toString(16).toUpperCase().padStart(2, '0');
+    }
+
+    function selectPreset(id) {
+      activePresetId = id;
+      if (blinkTimer) {
+        clearInterval(blinkTimer);
+        blinkTimer = null;
+      }
+      blinkPhaseOn = true;
+      const preset = SIM_PRESETS.find((p) => p.id === activePresetId) || SIM_PRESETS[0];
+      if (preset.blinkMs > 0) {
+        blinkTimer = setInterval(() => {
+          blinkPhaseOn = !blinkPhaseOn;
+          renderSimulator();
+        }, preset.blinkMs);
+      }
+      renderPresetButtons();
+      renderSimulator();
+    }
+
+    function renderPresetButtons() {
+      const container = document.getElementById('sim-presets');
+      container.innerHTML = '';
+      SIM_PRESETS.forEach((p) => {
+        const isActive = p.id === activePresetId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flex flex-col items-start gap-1.5 rounded-xl border p-3 text-left transition ' + (
+          isActive
+            ? 'border-teal-400 bg-teal-500/10 ring-1 ring-teal-400/40'
+            : 'border-slate-800 bg-slate-950/60 hover:border-slate-600 hover:bg-slate-800/60'
+        );
+        btn.innerHTML =
+          '<span class="text-xs font-bold text-slate-100">' + p.label + '</span>' +
+          '<span class="inline-flex rounded border px-2 py-0.5 text-[11px] font-semibold ' + p.badgeClass + '">' + p.badge + '</span>';
+        btn.addEventListener('click', () => selectPreset(p.id));
+        container.appendChild(btn);
+      });
+    }
+
+    function renderFaq() {
+      const list = document.getElementById('faq-list');
+      list.innerHTML = '';
+      FAQ_ITEMS.forEach((item, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-expanded', idx === 0 ? 'true' : 'false');
+        btn.className = 'flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-white hover:bg-slate-800/40 transition';
+        btn.innerHTML =
+          '<span>' + item.q + '</span>' +
+          '<svg class="faq-chevron h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ' + (idx === 0 ? 'rotate-180' : '') + '" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>';
+
+        const panel = document.createElement('div');
+        panel.className = 'px-5 pb-4 text-sm leading-relaxed text-slate-300 ' + (idx === 0 ? '' : 'hidden');
+        panel.textContent = item.a;
+
+        btn.addEventListener('click', () => {
+          const isOpen = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!isOpen));
+          panel.classList.toggle('hidden', isOpen);
+          const chev = btn.querySelector('.faq-chevron');
+          if (chev) chev.classList.toggle('rotate-180', !isOpen);
+        });
+
+        wrapper.appendChild(btn);
+        wrapper.appendChild(panel);
+        list.appendChild(wrapper);
+      });
+    }
+
+    function updateProgress() {
+      const checks = Array.from(document.querySelectorAll('.step-check'));
+      const done = checks.filter((c) => c.checked).length;
+      document.getElementById('progress-count').textContent = String(done);
+      document.getElementById('progress-bar').style.width = ((done / checks.length) * 100) + '%';
+      try {
+        localStorage.setItem('mtc_install_steps', JSON.stringify(checks.map((c) => c.checked)));
+      } catch (e) {}
+    }
+
+    function initChecklist() {
+      const checks = Array.from(document.querySelectorAll('.step-check'));
+      try {
+        const saved = JSON.parse(localStorage.getItem('mtc_install_steps') || '[]');
+        if (Array.isArray(saved)) {
+          checks.forEach((c, i) => {
+            c.checked = Boolean(saved[i]);
+          });
+        }
+      } catch (e) {}
+      checks.forEach((c) => c.addEventListener('change', updateProgress));
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        checks.forEach((c) => { c.checked = false; });
+        updateProgress();
+        showToast('チェックリストをリセットしました');
+      });
+      updateProgress();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('nav-download-btn').addEventListener('click', () => triggerReleaseDownload('zip', 'リリース ZIP'));
+      document.getElementById('hero-zip-btn').addEventListener('click', () => triggerReleaseDownload('zip', 'リリース ZIP'));
+      document.getElementById('hero-pdf-btn').addEventListener('click', () => triggerReleaseDownload('pdf', '導入マニュアル PDF'));
+
+      document.getElementById('toggle-door-btn').addEventListener('click', () => {
+        doorClosed = !doorClosed;
+        renderSimulator();
+      });
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-copy');
+          if (val) copyText(val);
+        });
+      });
+
+      renderPresetButtons();
+      renderSimulator();
+      renderFaq();
+      initChecklist();
+    });
+  </script>
+</body>
+</html>
