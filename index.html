@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="google-site-verification" content="c-4wCyMs9KOsFQ2KPOKGpYttdXGqH0vjTStBm2hXPGI" />
-  <title>MTCforUnicornCATS v2.2.3.0 — BVE Trainsim 6 / 5.8 用 PS2 MTC プラグイン</title>
+  <title>MTCforUnicornCATS v2.2.2.0 — BVE Trainsim 6 / 5.8 用 PS2 MTC プラグイン</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,35 +17,36 @@
     .font-mono-code {
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    /* Realistic LED glow states */
-    .led-off {
-      background: radial-gradient(circle at 35% 35%, #334155 0%, #1e293b 65%, #0f172a 100%);
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7);
-      border-color: #334155;
-    }
-    .led-white {
-      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%);
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.92), 0 0 36px rgba(226, 232, 240, 0.45), inset 0 1px 3px rgba(255, 255, 255, 0.95);
-      border-color: #ffffff;
-    }
-    .led-green {
-      background: radial-gradient(circle at 35% 35%, #bbf7d0 0%, #22c55e 55%, #15803d 100%);
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.85), 0 0 36px rgba(34, 197, 94, 0.35), inset 0 1px 3px rgba(255, 255, 255, 0.7);
-      border-color: #4ade80;
-    }
-    .led-yellow {
-      background: radial-gradient(circle at 35% 35%, #fef9c3 0%, #eab308 55%, #a16207 100%);
-      box-shadow: 0 0 18px rgba(234, 179, 8, 0.85), 0 0 36px rgba(234, 179, 8, 0.35), inset 0 1px 3px rgba(255, 255, 255, 0.7);
-      border-color: #facc15;
-    }
-    .led-red {
-      background: radial-gradient(circle at 35% 35%, #fecaca 0%, #ef4444 55%, #b91c1c 100%);
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.85), 0 0 36px rgba(239, 68, 68, 0.35), inset 0 1px 3px rgba(255, 255, 255, 0.7);
-      border-color: #f87171;
-    }
     .cats-grid-bg {
       background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
       background-size: 6px 6px;
+    }
+    .mtc-studio-bg {
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(56, 189, 248, 0.10) 0%, rgba(15, 23, 42, 0.0) 60%),
+        linear-gradient(180deg, #0f172a 0%, #090e1a 100%);
+    }
+    .mtc-clickable {
+      cursor: pointer;
+    }
+    .mtc-clickable:hover .mtc-hover-ring {
+      opacity: 0.7;
+    }
+    .mtc-btn-press:active {
+      transform: translateY(1px);
+    }
+    #mtc-handle-group {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #mtc-reverser-knob {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lamp-lens {
+      transition: fill 0.06s linear, opacity 0.06s linear;
+    }
+    .lamp-glow {
+      transition: opacity 0.06s linear;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -54,18 +54,17 @@
 
   <!-- Sticky Navigation -->
   <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
       <a href="#top" class="flex items-center gap-2.5 text-slate-100 hover:text-white transition">
         <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal-500 to-sky-600 text-xs font-extrabold text-slate-950 shadow-sm">MTC</span>
         <span class="text-sm sm:text-base font-bold tracking-tight">MTCforUnicornCATS</span>
-        <span class="hidden sm:inline-flex items-center rounded-full border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 text-xs font-semibold text-teal-300">v2.2.3.0</span>
+        <span class="hidden sm:inline-flex items-center rounded-full border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 text-xs font-semibold text-teal-300">v2.2.2.0</span>
       </a>
       <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
         <a href="#specs" class="hover:text-teal-300 transition">仕様</a>
-        <a href="#simulator" class="hover:text-teal-300 transition">ランプ連動</a>
+        <a href="#simulator" class="hover:text-teal-300 transition">実機動作例</a>
         <a href="#install" class="hover:text-teal-300 transition">導入手順</a>
         <a href="#faq" class="hover:text-teal-300 transition">FAQ</a>
-        <a href="#changelog" class="hover:text-teal-300 transition">更新履歴</a>
       </nav>
       <button type="button" id="nav-download-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-500 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-950 hover:bg-teal-400 active:scale-[0.98] transition shadow-sm">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
@@ -74,7 +73,7 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 space-y-16">
+  <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 space-y-16">
 
     <!-- Hero Section -->
     <section class="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 p-6 sm:p-10 shadow-xl">
@@ -93,7 +92,7 @@
           MTCforUnicornCATS
         </h1>
         <p class="mt-4 text-sm sm:text-base leading-relaxed text-slate-300">
-          PlayStation 2 用マルチトレインコントローラ（MTC）を BVE Trainsim 6 / 5.8 で使用するための単体動作入力プラグインです。
+          PlayStation 2 用マルチトレインコントローラ（MTC / SICH-10001）を BVE Trainsim 6 / 5.8 で使用するための単体動作入力プラグインです。
           Windows 標準の署名済み WinUSB ドライバと直接通信するため、ドライバー署名強制の無効化や外部 DLL を必要とせず、
           戸閉ランプおよび Unicorn式C-ATS プラグインの C-ATS / 1号型ATS ランプのリアルタイム同期点灯に対応しています。
         </p>
@@ -105,7 +104,7 @@
         <div class="mt-7 flex flex-wrap items-center gap-3">
           <button type="button" id="hero-zip-btn" class="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-teal-400 active:scale-[0.99] transition shadow-lg shadow-teal-500/20">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
-            <span>リリース ZIP をダウンロード (v2.2.3.0)</span>
+            <span>リリース ZIP をダウンロード (v2.2.2.0)</span>
           </button>
           <button type="button" id="hero-pdf-btn" class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-3 text-sm font-semibold text-slate-200 hover:border-slate-500 hover:bg-slate-800 active:scale-[0.99] transition">
             <svg class="h-4 w-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
@@ -115,9 +114,9 @@
 
         <!-- Release Meta -->
         <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-800/80 pt-5 text-xs text-slate-400">
-          <span>バージョン: <strong class="text-slate-200">2.2.3.0</strong></span>
+          <span>バージョン: <strong class="text-slate-200">2.2.2.0</strong></span>
           <span>提供者: <strong class="text-slate-200">LastNumber404</strong></span>
-          <span>更新日時: <strong class="text-slate-200">2026年12月13日 17:22 (JST)</strong></span>
+          <span>更新日時: <strong class="text-slate-200">2026年12月13日 08:54 (JST)</strong></span>
           <span>同梱: <strong class="text-slate-200">DLL / 導入PDF / README</strong></span>
         </div>
       </div>
@@ -133,7 +132,7 @@
         <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
           <div class="text-xs font-semibold uppercase tracking-wider text-teal-400">対応ソフト</div>
           <div class="mt-1.5 text-sm font-bold text-white">BVE Trainsim 6 / 5.8</div>
-          <div class="mt-1 text-xs text-slate-400">BVE6 (64bit) および BVE5.8 (32bit) に対応</div>
+          <div class="mt-1 text-xs text-slate-400">BVE6 (64bit) および BVE5.8 (32bit) に単一DLLで対応</div>
         </div>
         <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
           <div class="text-xs font-semibold uppercase tracking-wider text-teal-400">対応 OS</div>
@@ -143,7 +142,7 @@
         <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
           <div class="text-xs font-semibold uppercase tracking-wider text-teal-400">対応機器</div>
           <div class="mt-1.5 text-sm font-bold text-white">PS2 Multi Train Controller</div>
-          <div class="mt-1 font-mono-code text-xs text-slate-300">VID:1C06 / PID:77A7</div>
+          <div class="mt-1 font-mono-code text-xs text-slate-300">SICH-10001 (VID:1C06 / PID:77A7)</div>
         </div>
         <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
           <div class="text-xs font-semibold uppercase tracking-wider text-teal-400">必要ファイル</div>
@@ -153,67 +152,448 @@
       </div>
     </section>
 
-    <!-- Interactive Lamp Simulator + Spec Table -->
+    <!-- Interactive Real-Hardware MTC Illustration + Lamp Simulator -->
     <section id="simulator" class="scroll-mt-20 space-y-6">
-      <div>
-        <h2 class="text-xl sm:text-2xl font-bold text-white">ランプ連動シミュレータ・仕様</h2>
-        <p class="mt-1 text-sm text-slate-400">
-          BVE 本体の戸閉状態および ATS パネル配列を直接参照し、MTC 本体のランプを制御します。下のボタンで実機と同等の点灯・点滅動作（250ms / 500ms 同期）を確認できます。
-        </p>
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">MTC 実機ランプ連動 動作例・仕様</h2>
+          <p class="mt-1 text-sm text-slate-400">
+            PS2 マルチトレインコントローラ（<code class="font-mono-code text-slate-300">SICH-10001</code>）実機レイアウト上で、戸閉ランプおよび ATS ランプのリアルタイム点灯・点滅（250ms / 500ms 同期）を確認できます。
+          </p>
+        </div>
+        <div class="text-[11px] text-slate-400">
+          イラスト上の <span class="text-slate-200 font-semibold">ノッチ・レバーサー・戸閉ランプ・ATS確認</span> もクリック操作可能
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <!-- Hardware Lamp Preview Panel -->
-        <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900/90 p-5 flex flex-col justify-between gap-5">
-          <div>
-            <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
-              <span class="font-semibold text-slate-300">MTC 本体ランプ プレビュー</span>
-              <span id="sim-bitmask" class="font-mono-code rounded bg-slate-950 px-2 py-0.5 text-teal-300 border border-slate-800">0x11</span>
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        <!-- Left: Realistic PS2 MTC Hardware Illustration Showcase -->
+        <div class="lg:col-span-7 rounded-2xl border border-slate-800 bg-slate-900/90 overflow-hidden shadow-xl">
+          <!-- Hardware Telemetry Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-950/75 px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.9)]"></span>
+              <span class="text-xs font-bold text-slate-200">PS2 Multi Train Controller (SICH-10001) 実機イメージ</span>
             </div>
-
-            <!-- Simulated MTC LED housing -->
-            <div class="rounded-xl border border-slate-700/80 bg-slate-950 p-5 flex items-center justify-around">
-              <div class="flex flex-col items-center gap-2.5">
-                <div id="led-door" class="h-12 w-12 rounded-full border-2 led-white transition-all duration-75"></div>
-                <span class="text-xs font-bold tracking-wider text-slate-300">戸閉</span>
-              </div>
-              <div class="h-14 w-px bg-slate-800"></div>
-              <div class="flex flex-col items-center gap-2.5">
-                <div id="led-ats" class="h-12 w-12 rounded-full border-2 led-green transition-all duration-75"></div>
-                <span class="text-xs font-bold tracking-wider text-slate-300">ATS</span>
-              </div>
-            </div>
-
-            <!-- Mini C-ATS / 1号型ATS Indicator -->
-            <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950 cats-grid-bg p-4 text-center">
-              <div id="sim-mode-label" class="text-[11px] font-bold tracking-widest text-emerald-400 uppercase">C-ATS</div>
-              <div id="sim-display-text" class="mt-1 font-mono-code text-3xl font-extrabold text-emerald-400 tracking-wider">75</div>
-              <div id="sim-status-desc" class="mt-2 text-xs text-slate-400">緑速度表示 — ATSランプ 緑常時点灯</div>
+            <div class="flex items-center gap-2 text-[11px] font-mono-code">
+              <span id="sim-notch-badge" class="rounded bg-slate-900 px-2 py-0.5 text-sky-300 border border-slate-700/80">N / 前</span>
+              <span id="sim-bitmask" class="rounded bg-slate-950 px-2 py-0.5 text-teal-300 border border-slate-800">bRequest=0x50 / 0x11</span>
             </div>
           </div>
 
-          <!-- Door Toggle -->
-          <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-3">
-            <div>
-              <div class="text-xs font-bold text-slate-200">戸閉状態（全扉閉扉）</div>
-              <div id="door-state-label" class="text-[11px] text-slate-100">閉扉中（戸閉ランプ 白点灯）</div>
+          <!-- Realistic SVG Illustration of PS2 Multi Train Controller -->
+          <div class="mtc-studio-bg p-3 sm:p-5">
+            <svg id="mtc-hardware-svg" viewBox="0 0 680 430" class="w-full h-auto select-none drop-shadow-[0_22px_32px_rgba(0,0,0,0.7)]" role="img" aria-label="PS2 マルチトレインコントローラ SICH-10001 実機イラスト">
+              <defs>
+                <!-- Chassis Metallic Silver-Gray Gradients -->
+                <linearGradient id="mtcBodyTop" x1="0" y1="0" x2="0.15" y2="1">
+                  <stop offset="0%" stop-color="#e3e7ee"/>
+                  <stop offset="48%" stop-color="#cfd5de"/>
+                  <stop offset="88%" stop-color="#bcc4cf"/>
+                  <stop offset="100%" stop-color="#aeb7c4"/>
+                </linearGradient>
+                <linearGradient id="mtcFrontDeck" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#b2bac6"/>
+                  <stop offset="35%" stop-color="#9aa3b1"/>
+                  <stop offset="100%" stop-color="#7c8594"/>
+                </linearGradient>
+                <linearGradient id="mtcSideBevel" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#eef1f6"/>
+                  <stop offset="100%" stop-color="#9ba4b2"/>
+                </linearGradient>
+                <linearGradient id="mtcRecessPanel" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#a5aebc"/>
+                  <stop offset="100%" stop-color="#c4cbd6"/>
+                </linearGradient>
+                <linearGradient id="mtcWatchWell" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2c323c"/>
+                  <stop offset="55%" stop-color="#3f4754"/>
+                  <stop offset="100%" stop-color="#525b69"/>
+                </linearGradient>
+                <linearGradient id="mtcCassetteBlack" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#191d24"/>
+                  <stop offset="50%" stop-color="#252b35"/>
+                  <stop offset="100%" stop-color="#171b21"/>
+                </linearGradient>
+                <linearGradient id="mtcHandleGrip" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#4b5362"/>
+                  <stop offset="22%" stop-color="#2b313c"/>
+                  <stop offset="72%" stop-color="#171b22"/>
+                  <stop offset="100%" stop-color="#0d1015"/>
+                </linearGradient>
+                <linearGradient id="mtcLogoGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f7c95c"/>
+                  <stop offset="45%" stop-color="#df8f1b"/>
+                  <stop offset="100%" stop-color="#b5650c"/>
+                </linearGradient>
+                <linearGradient id="mtcAtsBtnGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="65%" stop-color="#e2e6ec"/>
+                  <stop offset="100%" stop-color="#bcc4cf"/>
+                </linearGradient>
+                <radialGradient id="mtcKnobGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#646e80"/>
+                  <stop offset="35%" stop-color="#2b313c"/>
+                  <stop offset="100%" stop-color="#0e1116"/>
+                </radialGradient>
+
+                <!-- Colored Round Button Gradients -->
+                <radialGradient id="btnGreen" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#5ce08d"/>
+                  <stop offset="55%" stop-color="#1f9d55"/>
+                  <stop offset="100%" stop-color="#116234"/>
+                </radialGradient>
+                <radialGradient id="btnYellow" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="55%" stop-color="#eab308"/>
+                  <stop offset="100%" stop-color="#a16207"/>
+                </radialGradient>
+                <radialGradient id="btnRed" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fca5a5"/>
+                  <stop offset="55%" stop-color="#dc2626"/>
+                  <stop offset="100%" stop-color="#881414"/>
+                </radialGradient>
+                <radialGradient id="btnBlue" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#93c5fd"/>
+                  <stop offset="55%" stop-color="#2563eb"/>
+                  <stop offset="100%" stop-color="#173b8f"/>
+                </radialGradient>
+
+                <!-- Lamp Active Gradients -->
+                <linearGradient id="lampWhiteOn" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="55%" stop-color="#f8fafc"/>
+                  <stop offset="100%" stop-color="#e2e8f0"/>
+                </linearGradient>
+                <linearGradient id="lampGreenOn" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#bbf7d0"/>
+                  <stop offset="45%" stop-color="#22c55e"/>
+                  <stop offset="100%" stop-color="#16a34a"/>
+                </linearGradient>
+                <linearGradient id="lampYellowOn" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fef9c3"/>
+                  <stop offset="45%" stop-color="#facc15"/>
+                  <stop offset="100%" stop-color="#eab308"/>
+                </linearGradient>
+                <linearGradient id="lampRedOn" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fecaca"/>
+                  <stop offset="45%" stop-color="#ef4444"/>
+                  <stop offset="100%" stop-color="#dc2626"/>
+                </linearGradient>
+
+                <!-- Glow Filters for Realistic LED Bloom -->
+                <filter id="glowWhite" x="-40%" y="-80%" width="180%" height="260%">
+                  <feGaussianBlur stdDeviation="7" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+                <filter id="glowGreen" x="-40%" y="-80%" width="180%" height="260%">
+                  <feGaussianBlur stdDeviation="8" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+                <filter id="glowYellow" x="-40%" y="-80%" width="180%" height="260%">
+                  <feGaussianBlur stdDeviation="8" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+                <filter id="glowRed" x="-40%" y="-80%" width="180%" height="260%">
+                  <feGaussianBlur stdDeviation="8" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Rear USB Cable Strain Relief -->
+              <rect x="318" y="4" width="32" height="16" rx="4" fill="#1e242d" stroke="#334155" stroke-width="1"/>
+              <rect x="328" y="0" width="12" height="8" fill="#11161f"/>
+
+              <!-- Main Outer Console Shadow & Base Skirt -->
+              <rect x="24" y="20" width="632" height="394" rx="22" fill="#5b6370" stroke="#475569" stroke-width="1.5"/>
+
+              <!-- Upper Silver-Gray Main Control Deck -->
+              <rect x="26" y="18" width="628" height="318" rx="18" fill="url(#mtcBodyTop)" stroke="#f1f5f9" stroke-width="1.5"/>
+
+              <!-- Front Sloped Wrist / Lower Stepped Deck -->
+              <path d="M26 322 L654 322 L654 394 Q654 412 636 412 L44 412 Q26 412 26 394 Z" fill="url(#mtcFrontDeck)" stroke="#94a3b8" stroke-width="1"/>
+              <!-- Crisp Deck Separation Ridge -->
+              <line x1="28" y1="322" x2="652" y2="322" stroke="#f8fafc" stroke-width="1.6" opacity="0.8"/>
+              <line x1="28" y1="324" x2="652" y2="324" stroke="#64748b" stroke-width="1.2" opacity="0.7"/>
+
+              <!-- Subtle Molded Accent Lines on Chassis -->
+              <rect x="38" y="30" width="604" height="282" rx="12" fill="none" stroke="#9aa3b2" stroke-width="1" opacity="0.55"/>
+
+              <!-- ======================================================= -->
+              <!-- 1. TOP-LEFT: MTC LOGO & POCKET WATCH HOLDER (懐中時計)  -->
+              <!-- ======================================================= -->
+              <g id="mtc-logo-watch">
+                <!-- Stylized Gold/Orange MTC Emblem -->
+                <g transform="translate(52, 42)">
+                  <text x="0" y="22" font-family="Inter, sans-serif" font-weight="800" font-style="italic" font-size="25" letter-spacing="1.5" fill="url(#mtcLogoGold)" stroke="#8c4c08" stroke-width="0.6">MTC</text>
+                  <text x="2" y="34" font-family="Inter, sans-serif" font-weight="700" font-size="7.5" letter-spacing="1.2" fill="#525c6b">MULTI TRAIN CONTROLLER</text>
+                </g>
+
+                <!-- Pocket Watch Holder Outer Bezel -->
+                <circle cx="106" cy="176" r="59" fill="#b4bcc8" stroke="#e2e8f0" stroke-width="1.5"/>
+                <circle cx="106" cy="176" r="53" fill="url(#mtcWatchWell)" stroke="#1e242d" stroke-width="2"/>
+                <!-- Crown / Stem Cutout at 12 o'clock -->
+                <rect x="97" y="114" width="18" height="16" rx="4" fill="#2c323c" stroke="#1e242d" stroke-width="1.2"/>
+                <!-- Inner Recessed Ring & Felt Pad Texture -->
+                <circle cx="106" cy="176" r="44" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3" opacity="0.4"/>
+                <circle cx="106" cy="176" r="36" fill="#252a33" opacity="0.55"/>
+                <text x="106" y="173" text-anchor="middle" font-family="'Noto Sans JP', sans-serif" font-size="9" font-weight="600" fill="#94a3b8" opacity="0.7">懐中時計</text>
+                <text x="106" y="185" text-anchor="middle" font-family="'Noto Sans JP', sans-serif" font-size="8" fill="#64748b" opacity="0.75">ホルダー</text>
+
+                <!-- Subtle SICH-10001 Emboss on Lower-Left Deck -->
+                <text x="54" y="376" font-family="Inter, sans-serif" font-weight="700" font-size="10" letter-spacing="1.4" fill="#475569">SICH-10001</text>
+                <text x="54" y="390" font-family="'Noto Sans JP', sans-serif" font-weight="600" font-size="8.5" fill="#475569" opacity="0.85">PS2 マルチトレインコントローラ</text>
+              </g>
+
+              <!-- ======================================================= -->
+              <!-- 2. LEFT-CENTER: MASTER CONTROLLER SLOT, CASSETTE & T-BAR -->
+              <!-- ======================================================= -->
+              <g id="mtc-master-controller">
+                <!-- Recessed Master Controller Housing -->
+                <rect x="184" y="38" width="144" height="270" rx="12" fill="url(#mtcRecessPanel)" stroke="#8892a0" stroke-width="1.5"/>
+                <rect x="190" y="44" width="132" height="258" rx="9" fill="#232832" stroke="#11151c" stroke-width="1.5"/>
+
+                <!-- Left Vertical Handle Track Slot -->
+                <rect x="206" y="54" width="38" height="238" rx="6" fill="#0d1016" stroke="#334155" stroke-width="1"/>
+                <!-- Depth Shading Inside Track -->
+                <rect x="216" y="58" width="18" height="230" rx="3" fill="#05070a"/>
+
+                <!-- Removable Black Notch Cassette (Right Side of Slot) -->
+                <rect x="252" y="50" width="64" height="246" rx="5" fill="url(#mtcCassetteBlack)" stroke="#3f4756" stroke-width="1"/>
+                <!-- Cassette Grip Notches Top & Bottom -->
+                <rect x="272" y="53" width="24" height="4" rx="2" fill="#3b4352"/>
+                <rect x="272" y="289" width="24" height="4" rx="2" fill="#3b4352"/>
+
+                <!-- Notch Markings (Interactive Targets populated & wired via JS/SVG) -->
+                <g id="mtc-notch-scale" font-family="'JetBrains Mono', 'Noto Sans JP', sans-serif" font-weight="700">
+                  <!-- Populated cleanly by JS for pixel-accurate alignment with handle -->
+                </g>
+
+                <!-- T-Bar Single-Handle Master Controller Lever (Translates Y) -->
+                <g id="mtc-handle-group" transform="translate(0, 182)">
+                  <!-- Handle Drop Shadow -->
+                  <rect x="172" y="6" width="108" height="24" rx="7" fill="#000000" opacity="0.38"/>
+                  <!-- Lever Stem Going Into Track -->
+                  <rect x="215" y="-6" width="20" height="24" rx="3" fill="#181c24" stroke="#475569" stroke-width="1"/>
+                  <!-- Wide Black Horizontal T-Bar Grip -->
+                  <rect x="168" y="-12" width="114" height="26" rx="7" fill="url(#mtcHandleGrip)" stroke="#5b6475" stroke-width="1.2"/>
+                  <!-- Top Specular Highlight on Grip -->
+                  <rect x="174" y="-9" width="102" height="5" rx="2.5" fill="#94a3b8" opacity="0.28"/>
+                  <!-- Left/Right End Caps -->
+                  <rect x="168" y="-11" width="10" height="24" rx="4" fill="#11151d"/>
+                  <rect x="272" y="-11" width="10" height="24" rx="4" fill="#11151d"/>
+                  <!-- Grip Center Index Line -->
+                  <line x1="225" y1="-10" x2="225" y2="12" stroke="#64748b" stroke-width="1" opacity="0.5"/>
+                  <!-- Pointer Arrow Toward Cassette -->
+                  <polygon points="282,-4 291,1 282,6" fill="#38bdf8"/>
+                </g>
+              </g>
+
+              <!-- ======================================================= -->
+              <!-- 3. CENTER-RIGHT UPPER: RECESSED 4-LAMP INDICATOR PANEL  -->
+              <!-- ======================================================= -->
+              <g id="mtc-lamp-panel">
+                <!-- Recessed Lamp Panel Bezel -->
+                <rect x="352" y="40" width="142" height="176" rx="10" fill="#bac2ce" stroke="#e2e8f0" stroke-width="1.4"/>
+                <rect x="358" y="46" width="130" height="164" rx="7" fill="#9aa3b2" stroke="#64748b" stroke-width="1.2"/>
+
+                <!-- Top Label Bar ("戸閉" printed on bezel top-right as on real MTC) -->
+                <text x="368" y="61" font-family="Inter, sans-serif" font-weight="800" font-size="8.5" letter-spacing="0.8" fill="#334155">INDICATOR</text>
+                <text x="478" y="62" text-anchor="end" font-family="'Noto Sans JP', sans-serif" font-weight="800" font-size="11" fill="#1e293b">戸閉</text>
+
+                <!-- LAMP 1: 戸閉 (White, Bit 0x10) - Clickable to toggle Door -->
+                <g id="svg-lamp-door-group" class="mtc-clickable" role="button" tabindex="0" aria-label="戸閉ランプを切替">
+                  <rect x="368" y="68" width="110" height="28" rx="4" fill="#1e242e" stroke="#475569" stroke-width="1.4"/>
+                  <rect id="svg-lamp-door-glow" class="lamp-glow" x="366" y="66" width="114" height="32" rx="6" fill="#ffffff" opacity="0.85" filter="url(#glowWhite)"/>
+                  <rect id="svg-lamp-door-lens" class="lamp-lens" x="372" y="72" width="102" height="20" rx="2.5" fill="url(#lampWhiteOn)" stroke="#ffffff" stroke-width="0.8"/>
+                  <text id="svg-lamp-door-text" x="423" y="85.5" text-anchor="middle" font-family="'Noto Sans JP', sans-serif" font-weight="800" font-size="10.5" fill="#1e293b">戸 閉</text>
+                </g>
+
+                <!-- LAMP 2: ATS 緑 (Green, Bit 0x01) -->
+                <g id="svg-lamp-green-group">
+                  <rect x="368" y="102" width="110" height="28" rx="4" fill="#1e242e" stroke="#475569" stroke-width="1.4"/>
+                  <rect id="svg-lamp-green-glow" class="lamp-glow" x="366" y="100" width="114" height="32" rx="6" fill="#22c55e" opacity="0.85" filter="url(#glowGreen)"/>
+                  <rect id="svg-lamp-green-lens" class="lamp-lens" x="372" y="106" width="102" height="20" rx="2.5" fill="url(#lampGreenOn)" stroke="#4ade80" stroke-width="0.8"/>
+                  <text id="svg-lamp-green-text" x="423" y="119.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="10" letter-spacing="1" fill="#052e16">ATS 緑</text>
+                </g>
+
+                <!-- LAMP 3: ATS 黄 (Yellow, Bit 0x02) -->
+                <g id="svg-lamp-yellow-group">
+                  <rect x="368" y="136" width="110" height="28" rx="4" fill="#1e242e" stroke="#475569" stroke-width="1.4"/>
+                  <rect id="svg-lamp-yellow-glow" class="lamp-glow" x="366" y="134" width="114" height="32" rx="6" fill="#facc15" opacity="0" filter="url(#glowYellow)"/>
+                  <rect id="svg-lamp-yellow-lens" class="lamp-lens" x="372" y="140" width="102" height="20" rx="2.5" fill="#3b341b" stroke="#524926" stroke-width="0.8"/>
+                  <text id="svg-lamp-yellow-text" x="423" y="153.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="10" letter-spacing="1" fill="#786c3a">ATS 黄</text>
+                </g>
+
+                <!-- LAMP 4: ATS 赤 (Red, Bit 0x03) -->
+                <g id="svg-lamp-red-group">
+                  <rect x="368" y="170" width="110" height="28" rx="4" fill="#1e242e" stroke="#475569" stroke-width="1.4"/>
+                  <rect id="svg-lamp-red-glow" class="lamp-glow" x="366" y="168" width="114" height="32" rx="6" fill="#ef4444" opacity="0" filter="url(#glowRed)"/>
+                  <rect id="svg-lamp-red-lens" class="lamp-lens" x="372" y="174" width="102" height="20" rx="2.5" fill="#3f1d22" stroke="#5c2830" stroke-width="0.8"/>
+                  <text id="svg-lamp-red-text" x="423" y="187.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="10" letter-spacing="1" fill="#7f434a">ATS 赤</text>
+                </g>
+              </g>
+
+              <!-- ======================================================= -->
+              <!-- 4. FAR TOP-RIGHT: REVERSER LEVER (前 / 切 / 後)          -->
+              <!-- ======================================================= -->
+              <g id="mtc-reverser-group" class="mtc-clickable" role="button" tabindex="0" aria-label="レバーサーを切替">
+                <!-- Recessed Reverser Base -->
+                <rect x="520" y="42" width="104" height="170" rx="10" fill="#bac2ce" stroke="#e2e8f0" stroke-width="1.3"/>
+                <rect x="530" y="54" width="84" height="146" rx="8" fill="#222731" stroke="#0f172a" stroke-width="1.5"/>
+
+                <!-- Reverser Labels (前 / 切 / 後) -->
+                <text id="rev-lbl-fwd" x="550" y="84" text-anchor="middle" font-family="'Noto Sans JP', sans-serif" font-weight="800" font-size="13" fill="#38bdf8">前</text>
+                <text id="rev-lbl-neu" x="550" y="131" text-anchor="middle" font-family="'Noto Sans JP', sans-serif" font-weight="800" font-size="13" fill="#cbd5e1">切</text>
+                <text id="rev-lbl-rev" x="550" y="178" text-anchor="middle" font-family="'Noto Sans JP', sans-serif" font-weight="800" font-size="13" fill="#cbd5e1">後</text>
+
+                <!-- Vertical Reverser Track -->
+                <rect x="577" y="68" width="16" height="118" rx="8" fill="#090c11" stroke="#475569" stroke-width="1"/>
+
+                <!-- Round Black Ball-Knob Lever (Translates Y: 80=前, 127=切, 174=後) -->
+                <g id="mtc-reverser-knob" transform="translate(585, 80)">
+                  <circle cx="2" cy="4" r="17" fill="#000000" opacity="0.45"/>
+                  <circle cx="0" cy="0" r="16" fill="url(#mtcKnobGrad)" stroke="#64748b" stroke-width="1"/>
+                  <ellipse cx="-5" cy="-6" rx="5" ry="3.2" fill="#cbd5e1" opacity="0.35" transform="rotate(-25 -5 -6)"/>
+                </g>
+              </g>
+
+              <!-- ======================================================= -->
+              <!-- 5. CENTER-RIGHT MIDDLE: 4 COLORED ROUND BUTTONS         -->
+              <!--    (Green, Yellow, Red, Blue — matching real SICH-10001)-->
+              <!-- ======================================================= -->
+              <g id="mtc-color-buttons">
+                <!-- Green Button (S) -->
+                <g class="mtc-clickable mtc-btn-press" data-hw-btn="緑ボタン (S)">
+                  <circle cx="380" cy="248" r="17" fill="#8c95a3" stroke="#e2e8f0" stroke-width="1"/>
+                  <circle cx="380" cy="248" r="13.5" fill="url(#btnGreen)" stroke="#14532d" stroke-width="1.2"/>
+                  <ellipse cx="376" cy="243" rx="4.5" ry="2.5" fill="#ffffff" opacity="0.35" transform="rotate(-25 376 243)"/>
+                  <text x="380" y="276" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="8.5" fill="#475569">S</text>
+                </g>
+
+                <!-- Yellow Button (D) -->
+                <g class="mtc-clickable mtc-btn-press" data-hw-btn="黄ボタン (D)">
+                  <circle cx="446" cy="248" r="17" fill="#8c95a3" stroke="#e2e8f0" stroke-width="1"/>
+                  <circle cx="446" cy="248" r="13.5" fill="url(#btnYellow)" stroke="#854d0e" stroke-width="1.2"/>
+                  <ellipse cx="442" cy="243" rx="4.5" ry="2.5" fill="#ffffff" opacity="0.4" transform="rotate(-25 442 243)"/>
+                  <text x="446" y="276" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="8.5" fill="#475569">D</text>
+                </g>
+
+                <!-- Red Button (A) -->
+                <g class="mtc-clickable mtc-btn-press" data-hw-btn="赤ボタン (A)">
+                  <circle cx="512" cy="248" r="17" fill="#8c95a3" stroke="#e2e8f0" stroke-width="1"/>
+                  <circle cx="512" cy="248" r="13.5" fill="url(#btnRed)" stroke="#7f1d1d" stroke-width="1.2"/>
+                  <ellipse cx="508" cy="243" rx="4.5" ry="2.5" fill="#ffffff" opacity="0.35" transform="rotate(-25 508 243)"/>
+                  <text x="512" y="276" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="8.5" fill="#475569">A</text>
+                </g>
+
+                <!-- Blue Button (B) -->
+                <g class="mtc-clickable mtc-btn-press" data-hw-btn="青ボタン (B)">
+                  <circle cx="578" cy="248" r="17" fill="#8c95a3" stroke="#e2e8f0" stroke-width="1"/>
+                  <circle cx="578" cy="248" r="13.5" fill="url(#btnBlue)" stroke="#1e3a8a" stroke-width="1.2"/>
+                  <ellipse cx="574" cy="243" rx="4.5" ry="2.5" fill="#ffffff" opacity="0.35" transform="rotate(-25 574 243)"/>
+                  <text x="578" y="276" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="8.5" fill="#475569">B</text>
+                </g>
+              </g>
+
+              <!-- ======================================================= -->
+              <!-- 6. LOWER-CENTER-RIGHT: CROSS D-PAD + SELECT / START     -->
+              <!-- ======================================================= -->
+              <g id="mtc-dpad-controls">
+                <!-- Recessed D-Pad Well -->
+                <circle cx="388" cy="306" r="24" fill="#9da6b5" stroke="#e2e8f0" stroke-width="1"/>
+                <!-- Cross D-Pad -->
+                <path d="M381 286 H395 V299 H408 V313 H395 V326 H381 V313 H368 V299 H381 Z" fill="#1e242e" stroke="#475569" stroke-width="1"/>
+                <circle cx="388" cy="306" r="4.5" fill="#11161f"/>
+                <!-- Subtle Directional Triangles -->
+                <polygon points="388,289 385,294 391,294" fill="#64748b"/>
+                <polygon points="388,323 385,318 391,318" fill="#64748b"/>
+                <polygon points="371,306 376,303 376,309" fill="#64748b"/>
+                <polygon points="405,306 400,303 400,309" fill="#64748b"/>
+
+                <!-- SELECT Pill Button -->
+                <g class="mtc-clickable mtc-btn-press" data-hw-btn="SELECT ボタン">
+                  <rect x="434" y="299" width="32" height="12" rx="6" fill="#232934" stroke="#64748b" stroke-width="1"/>
+                  <text x="450" y="321" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="7.5" letter-spacing="0.4" fill="#334155">SELECT</text>
+                </g>
+
+                <!-- START Pill Button -->
+                <g class="mtc-clickable mtc-btn-press" data-hw-btn="START ボタン">
+                  <rect x="476" y="299" width="32" height="12" rx="6" fill="#232934" stroke="#64748b" stroke-width="1"/>
+                  <text x="492" y="321" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="7.5" letter-spacing="0.4" fill="#334155">START</text>
+                </g>
+              </g>
+
+              <!-- ======================================================= -->
+              <!-- 7. FRONT-RIGHT STEPPED DECK: ATS確認 WHITE PUSH BUTTON  -->
+              <!-- ======================================================= -->
+              <g id="mtc-ats-confirm" class="mtc-clickable mtc-btn-press" data-hw-btn="ATS確認ボタン (Space / S)">
+                <!-- White Rectangular "ATS確認" Plate -->
+                <rect x="546" y="330" width="66" height="18" rx="3" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+                <text x="579" y="342.5" text-anchor="middle" font-family="'Noto Sans JP', sans-serif" font-weight="800" font-size="10.5" fill="#0f172a">ATS確認</text>
+                <!-- Recessed Round White Push Button -->
+                <circle cx="579" cy="376" r="23" fill="#64748b" stroke="#cbd5e1" stroke-width="1.2"/>
+                <circle cx="579" cy="376" r="18.5" fill="url(#mtcAtsBtnGrad)" stroke="#94a3b8" stroke-width="1.2"/>
+                <circle cx="579" cy="376" r="14.5" fill="none" stroke="#cbd5e1" stroke-width="0.9"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Synchronized Cab Indicator & Door Control Footer -->
+          <div class="border-t border-slate-800 bg-slate-950/90 p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <!-- Mini C-ATS / 1号型ATS Cab Display -->
+            <div class="sm:col-span-7 rounded-xl border border-slate-800 bg-slate-950 cats-grid-bg px-4 py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div id="sim-mode-label" class="text-[10px] font-bold tracking-widest text-emerald-400 uppercase">C-ATS</div>
+                <div id="sim-status-desc" class="mt-0.5 text-xs text-slate-300 truncate">緑速度表示 — ATSランプ 緑常時点灯</div>
+              </div>
+              <div id="sim-display-text" class="shrink-0 font-mono-code text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-wider">75</div>
             </div>
-            <button type="button" id="toggle-door-btn" aria-pressed="true" class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-200 transition-colors focus:outline-none">
-              <span id="toggle-door-knob" class="inline-block h-4 w-4 translate-x-6 rounded-full bg-slate-900 shadow transition-transform"></span>
-            </button>
+
+            <!-- Door Closed Toggle -->
+            <div class="sm:col-span-5 flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5">
+              <div>
+                <div class="text-xs font-bold text-slate-200">戸閉状態</div>
+                <div id="door-state-label" class="text-[11px] text-slate-100">閉扉中（白点灯）</div>
+              </div>
+              <button type="button" id="toggle-door-btn" aria-pressed="true" class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-200 transition-colors focus:outline-none">
+                <span id="toggle-door-knob" class="inline-block h-4 w-4 translate-x-6 rounded-full bg-slate-900 shadow transition-transform"></span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Preset State Controls -->
-        <div class="lg:col-span-7 rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-          <div class="text-xs font-semibold text-slate-400 mb-3">運転状態・区間を選択</div>
-          <div id="sim-presets" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- Right: Preset State Controls & Hardware Notes -->
+        <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-semibold text-slate-300">運転状態・区間を選択して実機ランプを確認</div>
+            <span class="rounded bg-slate-950 px-2 py-0.5 text-[10px] font-mono-code text-slate-400 border border-slate-800">8 プリセット</span>
+          </div>
+
+          <div id="sim-presets" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
             <!-- Populated by JS -->
           </div>
-          <p class="mt-4 text-xs leading-relaxed text-slate-400">
-            ※ PS2 MTC（<code class="font-mono-code text-slate-300">1C06:77A7</code>）は単一の3色ATS LED（緑/黄/赤の排他制御）と戸閉ランプを搭載しています。
-            浅草線の停車予告表示（<code class="font-mono-code text-slate-300">panel[40]</code>）は仕様上 ATS ランプ対象外です。なお、ATS ランプ連動は <strong class="text-slate-200">Unicorn式C-ATS プラグイン専用</strong>であり、NNN2 やその他のプラグインでは動作しません。
-          </p>
+
+          <div class="rounded-xl border border-slate-800/90 bg-slate-950/70 p-3.5 text-xs leading-relaxed text-slate-400 space-y-1.5">
+            <p>
+              <strong class="text-slate-200">実機ランプ構成：</strong>PS2 MTC（<code class="font-mono-code text-slate-300">1C06:77A7</code>）は縦4段のランプ窓（上から <strong class="text-white">戸閉・白</strong> / <strong class="text-emerald-300">ATS緑</strong> / <strong class="text-yellow-300">ATS黄</strong> / <strong class="text-rose-300">ATS赤</strong>）を搭載し、ATS 3色は排他制御で点灯・点滅します。
+            </p>
+            <p>
+              ※ 浅草線の停車予告表示（<code class="font-mono-code text-slate-300">panel[40]</code>）は仕様上 ATS ランプ対象外です。ATS ランプ連動は <strong class="text-slate-200">Unicorn式C-ATS プラグイン専用</strong>です。
+            </p>
+          </div>
         </div>
       </div>
 
@@ -231,12 +611,12 @@
             <tr class="hover:bg-slate-800/30">
               <td class="px-4 py-3 font-semibold text-white">戸閉状態</td>
               <td class="px-4 py-3">全扉閉扉時（全区間共通）</td>
-              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-white/15 px-2.5 py-0.5 text-xs font-bold text-white border border-white/35">戸閉ランプ 点灯（白）</span></td>
+              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-white/15 px-2.5 py-0.5 text-xs font-bold text-white border border-white/35">戸閉ランプ 点灯（白 / 0x10）</span></td>
             </tr>
             <tr class="hover:bg-slate-800/30">
               <td class="px-4 py-3 font-semibold text-white">C-ATS 通常走行</td>
               <td class="px-4 py-3">緑速度表示、または中段無表示</td>
-              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-300 border border-emerald-500/30">緑 常時点灯</span></td>
+              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-300 border border-emerald-500/30">緑 常時点灯（0x01）</span></td>
             </tr>
             <tr class="hover:bg-slate-800/30">
               <td class="px-4 py-3 font-semibold text-white">C-ATS NC / 停P（緑）</td>
@@ -246,12 +626,12 @@
             <tr class="hover:bg-slate-800/30">
               <td class="px-4 py-3 font-semibold text-white">C-ATS オレンジ表示</td>
               <td class="px-4 py-3">橙速度・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">L</code>・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">P接近</code>・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">停P</code>（橙）</td>
-              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-yellow-500/15 px-2.5 py-0.5 text-xs font-bold text-yellow-300 border border-yellow-500/30">黄 点灯 / 同期点滅</span></td>
+              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-yellow-500/15 px-2.5 py-0.5 text-xs font-bold text-yellow-300 border border-yellow-500/30">黄 点灯 / 同期点滅（0x02）</span></td>
             </tr>
             <tr class="hover:bg-slate-800/30">
               <td class="px-4 py-3 font-semibold text-white">C-ATS 赤表示</td>
               <td class="px-4 py-3">赤 <code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">NC</code>・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">7.5</code>・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">15</code>・<code class="font-mono-code text-xs bg-slate-800 px-1.5 py-0.5 rounded">P</code>（赤）</td>
-              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-rose-500/15 px-2.5 py-0.5 text-xs font-bold text-rose-300 border border-rose-500/30">赤 点灯 / 同期点滅</span></td>
+              <td class="px-4 py-3"><span class="inline-flex rounded-md bg-rose-500/15 px-2.5 py-0.5 text-xs font-bold text-rose-300 border border-rose-500/30">赤 点灯 / 同期点滅（0x03）</span></td>
             </tr>
             <tr class="hover:bg-slate-800/30">
               <td class="px-4 py-3 font-semibold text-white">1号型ATS 区間</td>
@@ -374,54 +754,16 @@
       </div>
     </section>
 
-    <!-- Changelog -->
-    <section id="changelog" class="scroll-mt-20 space-y-4">
-      <div>
-        <h2 class="text-xl sm:text-2xl font-bold text-white">更新履歴</h2>
-        <p class="mt-1 text-sm text-slate-400">バージョンごとの主な変更点・不具合修正の記録です。</p>
-      </div>
-      <div class="space-y-3">
-        <article class="rounded-xl border border-teal-500/30 bg-slate-900/80 p-5 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="font-mono-code text-sm font-bold text-white">v2.2.3.0</span>
-              <span class="rounded-full border border-teal-500/40 bg-teal-500/15 px-2.5 py-0.5 text-[11px] font-bold text-teal-300">最新</span>
-            </div>
-            <time class="text-xs text-slate-400">2026年12月13日</time>
-          </div>
-          <ul class="mt-3 space-y-1.5 text-xs sm:text-sm text-slate-300 list-disc pl-5 leading-relaxed">
-            <li><strong class="text-slate-100">レバーサー自動再同期機能を追加：</strong>停車直前や力行中のインターロックで「後」入力がBVE側に無視された場合でも、BVE内部のレバーサー位置を監視し、停車・N/ブレーキ戻し後に一致するまで自動再送するよう修正しました。</li>
-            <li><strong class="text-slate-100">レバーサー／ノッチ読み取りの分離：</strong>PS2 MTCのノッチ中間パケット受信時でもレバーサー変化を取りこぼさないようデコード処理を分離し、シナリオ読み込み・再読み込み直後の自動同期にも対応しました。</li>
-            <li><strong class="text-slate-100">BVE Trainsim 5.8（32bit）両対応を確認・明記：</strong>AnyCPUビルド＋32bit/64bit両対応WinUSB通信と同一内部構造により、単一DLLのまま BVE 6 / BVE 5.8 両方で操作・ランプ連動・レバーサー再同期が動作します（BVE 5.7以前は非対応）。</li>
-          </ul>
-        </article>
-
-        <article class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="font-mono-code text-sm font-bold text-slate-200">v2.2.2.0</span>
-            </div>
-            <time class="text-xs text-slate-400">2026年12月13日</time>
-          </div>
-          <ul class="mt-3 space-y-1.5 text-xs sm:text-sm text-slate-400 list-disc pl-5 leading-relaxed">
-            <li>C-ATS区間の中段無表示時でもATSランプが緑常時点灯するよう調整しました。</li>
-            <li>戸閉ランプ（白）および Unicorn式C-ATS プラグインの C-ATS／1号型ATS ランプ（緑・黄・赤、250ms／500ms点滅）のリアルタイム同期点灯を実装しました。</li>
-            <li>Windows 標準の署名済み WinUSB ドライバ直接通信に対応し、テストモード・LibUsbDotNet・BIDS・BveEX 不要の単体DLL化を実現しました。</li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
   </main>
 
   <!-- Footer -->
   <footer class="mt-12 border-t border-slate-800/80 bg-slate-950/70">
-    <div class="mx-auto flex max-w-5xl flex-col sm:flex-row items-center justify-between gap-3 px-4 py-6 sm:px-6 text-xs text-slate-400">
+    <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-3 px-4 py-6 sm:px-6 text-xs text-slate-400">
       <div>
-        <strong class="text-slate-200">MTCforUnicornCATS v2.2.3.0</strong> — Copyright &copy; 2026 LastNumber404
+        <strong class="text-slate-200">MTCforUnicornCATS v2.2.2.0</strong> — Copyright &copy; 2026 LastNumber404
       </div>
       <div class="flex items-center gap-4">
-        <span>更新: 2026年12月13日 17:22 (JST)</span>
+        <span>更新: 2026年12月13日 08:54 (JST)</span>
         <a href="#top" class="text-teal-400 hover:text-teal-300 transition">ページ上部へ</a>
       </div>
     </div>
@@ -431,13 +773,31 @@
   <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 rounded-xl border border-teal-500/40 bg-slate-900/95 px-4 py-3 text-xs sm:text-sm font-medium text-slate-100 shadow-2xl backdrop-blur transition-all duration-200 max-w-sm"></div>
 
   <script>
-    // GitHub Pages / Releases 公開時のファイル名設定
-    // index.html と同じフォルダに ZIP / PDF を配置すればそのまま動作します。
-    // GitHub Releases の直接URLへ差し替えることも可能です。
     const RELEASE_FILES = {
-      zip: 'MTCforUnicornCATS_v2.2.3_Release.zip',
+      zip: 'MTCforUnicornCATS_v2.2.2_Release.zip',
       pdf: 'MTCforUnicornCATS_Manual.pdf'
     };
+
+    const NOTCH_POSITIONS = [
+      { id: 'EB', label: '非常', y: 66, isEb: true },
+      { id: 'B5', label: 'B5', y: 86 },
+      { id: 'B4', label: 'B4', y: 105 },
+      { id: 'B3', label: 'B3', y: 124 },
+      { id: 'B2', label: 'B2', y: 143 },
+      { id: 'B1', label: 'B1', y: 162 },
+      { id: 'N',  label: 'N',  y: 182, isNeutral: true },
+      { id: 'P1', label: 'P1', y: 202 },
+      { id: 'P2', label: 'P2', y: 221 },
+      { id: 'P3', label: 'P3', y: 240 },
+      { id: 'P4', label: 'P4', y: 259 },
+      { id: 'P5', label: 'P5', y: 278 }
+    ];
+
+    const REVERSER_STATES = [
+      { id: 'FWD', label: '前', y: 80, lblId: 'rev-lbl-fwd' },
+      { id: 'NEU', label: '切', y: 127, lblId: 'rev-lbl-neu' },
+      { id: 'REV', label: '後', y: 174, lblId: 'rev-lbl-rev' }
+    ];
 
     const SIM_PRESETS = [
       {
@@ -576,6 +936,8 @@
     // App State
     let doorClosed = true;
     let activePresetId = 'cats-normal';
+    let currentNotchId = 'N';
+    let currentReverserIdx = 0;
     let blinkTimer = null;
     let blinkPhaseOn = true;
     let toastTimer = null;
@@ -590,7 +952,7 @@
       toastTimer = setTimeout(() => {
         el.classList.remove('opacity-100', 'translate-y-0');
         el.classList.add('opacity-0', 'translate-y-4');
-      }, 3200);
+      }, 3000);
     }
 
     function triggerReleaseDownload(fileKey, label) {
@@ -641,10 +1003,109 @@
       ta.remove();
     }
 
+    function buildNotchCassetteSvg() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const scaleGroup = document.getElementById('mtc-notch-scale');
+      if (!scaleGroup) return;
+      scaleGroup.innerHTML = '';
+
+      NOTCH_POSITIONS.forEach((n) => {
+        const g = document.createElementNS(svgNS, 'g');
+        g.setAttribute('class', 'mtc-clickable');
+        g.setAttribute('data-notch', n.id);
+
+        // Invisible hit rect for easy clicking
+        const hit = document.createElementNS(svgNS, 'rect');
+        hit.setAttribute('x', '246');
+        hit.setAttribute('y', String(n.y - 9));
+        hit.setAttribute('width', '72');
+        hit.setAttribute('height', '18');
+        hit.setAttribute('fill', 'transparent');
+        g.appendChild(hit);
+
+        // Tick mark on cassette left edge
+        const tick = document.createElementNS(svgNS, 'line');
+        tick.setAttribute('x1', '256');
+        tick.setAttribute('x2', n.isNeutral ? '270' : '265');
+        tick.setAttribute('y1', String(n.y));
+        tick.setAttribute('y2', String(n.y));
+        tick.setAttribute('stroke', n.isEb ? '#ef4444' : (n.isNeutral ? '#f8fafc' : '#94a3b8'));
+        tick.setAttribute('stroke-width', n.isNeutral || n.isEb ? '2' : '1.3');
+        g.appendChild(tick);
+
+        // Label text
+        const txt = document.createElementNS(svgNS, 'text');
+        txt.setAttribute('x', '275');
+        txt.setAttribute('y', String(n.y + 3.5));
+        txt.setAttribute('font-size', n.isEb ? '9.5' : (n.isNeutral ? '10.5' : '9'));
+        txt.setAttribute('fill', n.isEb ? '#f87171' : (n.isNeutral ? '#ffffff' : '#cbd5e1'));
+        txt.setAttribute('id', 'notch-lbl-' + n.id);
+        txt.textContent = n.label;
+        g.appendChild(txt);
+
+        g.addEventListener('click', () => {
+          currentNotchId = n.id;
+          updateHardwareControls();
+        });
+
+        scaleGroup.appendChild(g);
+      });
+    }
+
+    function updateHardwareControls() {
+      const notch = NOTCH_POSITIONS.find((n) => n.id === currentNotchId) || NOTCH_POSITIONS[6];
+      const handleGroup = document.getElementById('mtc-handle-group');
+      if (handleGroup) {
+        handleGroup.setAttribute('transform', 'translate(0, ' + notch.y + ')');
+      }
+
+      NOTCH_POSITIONS.forEach((n) => {
+        const lbl = document.getElementById('notch-lbl-' + n.id);
+        if (!lbl) return;
+        if (n.id === notch.id) {
+          lbl.setAttribute('fill', n.isEb ? '#ff4d4f' : '#38bdf8');
+        } else {
+          lbl.setAttribute('fill', n.isEb ? '#f87171' : (n.isNeutral ? '#ffffff' : '#cbd5e1'));
+        }
+      });
+
+      const rev = REVERSER_STATES[currentReverserIdx];
+      const revKnob = document.getElementById('mtc-reverser-knob');
+      if (revKnob) {
+        revKnob.setAttribute('transform', 'translate(585, ' + rev.y + ')');
+      }
+      REVERSER_STATES.forEach((r, idx) => {
+        const el = document.getElementById(r.lblId);
+        if (el) el.setAttribute('fill', idx === currentReverserIdx ? '#38bdf8' : '#cbd5e1');
+      });
+
+      const badge = document.getElementById('sim-notch-badge');
+      if (badge) {
+        badge.textContent = notch.label + ' / ' + rev.label;
+      }
+    }
+
+    function setSvgLamp(key, isOn) {
+      const glow = document.getElementById('svg-lamp-' + key + '-glow');
+      const lens = document.getElementById('svg-lamp-' + key + '-lens');
+      const text = document.getElementById('svg-lamp-' + key + '-text');
+      if (!glow || !lens || !text) return;
+
+      const palette = {
+        door:   { onFill: 'url(#lampWhiteOn)',  onStroke: '#ffffff', onText: '#0f172a', offFill: '#333b48', offStroke: '#4b5563', offText: '#717d91' },
+        green:  { onFill: 'url(#lampGreenOn)',  onStroke: '#4ade80', onText: '#052e16', offFill: '#1a3326', offStroke: '#284a38', offText: '#426e57' },
+        yellow: { onFill: 'url(#lampYellowOn)', onStroke: '#fde047', onText: '#422006', offFill: '#3b341b', offStroke: '#524926', offText: '#786c3a' },
+        red:    { onFill: 'url(#lampRedOn)',    onStroke: '#f87171', onText: '#450a0a', offFill: '#3f1d22', offStroke: '#5c2830', offText: '#7f434a' }
+      }[key];
+
+      glow.setAttribute('opacity', isOn ? '0.92' : '0');
+      lens.setAttribute('fill', isOn ? palette.onFill : palette.offFill);
+      lens.setAttribute('stroke', isOn ? palette.onStroke : palette.offStroke);
+      text.setAttribute('fill', isOn ? palette.onText : palette.offText);
+    }
+
     function renderSimulator() {
       const preset = SIM_PRESETS.find((p) => p.id === activePresetId) || SIM_PRESETS[0];
-      const doorLed = document.getElementById('led-door');
-      const atsLed = document.getElementById('led-ats');
       const bitmaskEl = document.getElementById('sim-bitmask');
       const modeEl = document.getElementById('sim-mode-label');
       const dispEl = document.getElementById('sim-display-text');
@@ -653,26 +1114,27 @@
       const doorKnob = document.getElementById('toggle-door-knob');
       const doorLabel = document.getElementById('door-state-label');
 
-      // Door LED
-      doorLed.className = 'h-12 w-12 rounded-full border-2 transition-all duration-75 ' + (doorClosed ? 'led-white' : 'led-off');
+      // Door Lamp (Top Window, 0x10)
+      setSvgLamp('door', doorClosed);
       doorBtn.setAttribute('aria-pressed', String(doorClosed));
       doorBtn.className = 'relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ' + (doorClosed ? 'bg-slate-200' : 'bg-slate-700');
       doorKnob.className = 'inline-block h-4 w-4 rounded-full shadow transition-transform ' + (doorClosed ? 'translate-x-6 bg-slate-900' : 'translate-x-1 bg-white');
-      doorLabel.textContent = doorClosed ? '閉扉中（戸閉ランプ 白点灯）' : '開扉中（戸閉ランプ消灯）';
+      doorLabel.textContent = doorClosed ? '閉扉中（白点灯）' : '開扉中（消灯）';
       doorLabel.className = 'text-[11px] ' + (doorClosed ? 'text-slate-100' : 'text-slate-400');
 
-      // ATS LED (with blink phase)
+      // ATS Lamps (Exclusive 3-color windows: Green / Yellow / Red)
       const atsOn = preset.blinkMs === 0 || blinkPhaseOn;
-      const ledClass = atsOn ? ('led-' + preset.ledColor) : 'led-off';
-      atsLed.className = 'h-12 w-12 rounded-full border-2 transition-all duration-75 ' + ledClass;
+      setSvgLamp('green',  atsOn && preset.ledColor === 'green');
+      setSvgLamp('yellow', atsOn && preset.ledColor === 'yellow');
+      setSvgLamp('red',    atsOn && preset.ledColor === 'red');
 
-      // Display readout
+      // Synchronized Cab Display readout
       modeEl.textContent = preset.mode;
       dispEl.textContent = preset.display;
-      dispEl.className = 'mt-1 font-mono-code text-3xl font-extrabold tracking-wider transition-opacity duration-75 ' + preset.displayColor + (atsOn ? ' opacity-100' : ' opacity-25');
+      dispEl.className = 'shrink-0 font-mono-code text-2xl sm:text-3xl font-extrabold tracking-wider transition-opacity duration-75 ' + preset.displayColor + (atsOn ? ' opacity-100' : ' opacity-25');
       descEl.textContent = preset.desc;
 
-      // Bitmask (0x10 for door + ats bits)
+      // USB Control Transfer Bitmask
       const mask = (doorClosed ? 0x10 : 0x00) | (atsOn ? preset.bitVal : 0x00);
       bitmaskEl.textContent = 'bRequest=0x50 / 0x' + mask.toString(16).toUpperCase().padStart(2, '0');
     }
@@ -702,14 +1164,14 @@
         const isActive = p.id === activePresetId;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'flex flex-col items-start gap-1.5 rounded-xl border p-3 text-left transition ' + (
+        btn.className = 'flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition ' + (
           isActive
             ? 'border-teal-400 bg-teal-500/10 ring-1 ring-teal-400/40'
             : 'border-slate-800 bg-slate-950/60 hover:border-slate-600 hover:bg-slate-800/60'
         );
         btn.innerHTML =
-          '<span class="text-xs font-bold text-slate-100">' + p.label + '</span>' +
-          '<span class="inline-flex rounded border px-2 py-0.5 text-[11px] font-semibold ' + p.badgeClass + '">' + p.badge + '</span>';
+          '<span class="text-xs font-bold text-slate-100 leading-snug">' + p.label + '</span>' +
+          '<span class="shrink-0 inline-flex rounded border px-2 py-0.5 text-[10px] font-semibold ' + p.badgeClass + '">' + p.badge + '</span>';
         btn.addEventListener('click', () => selectPreset(p.id));
         container.appendChild(btn);
       });
@@ -782,9 +1244,23 @@
       document.getElementById('hero-zip-btn').addEventListener('click', () => triggerReleaseDownload('zip', 'リリース ZIP'));
       document.getElementById('hero-pdf-btn').addEventListener('click', () => triggerReleaseDownload('pdf', '導入マニュアル PDF'));
 
-      document.getElementById('toggle-door-btn').addEventListener('click', () => {
+      const toggleDoor = () => {
         doorClosed = !doorClosed;
         renderSimulator();
+      };
+      document.getElementById('toggle-door-btn').addEventListener('click', toggleDoor);
+      document.getElementById('svg-lamp-door-group').addEventListener('click', toggleDoor);
+
+      document.getElementById('mtc-reverser-group').addEventListener('click', () => {
+        currentReverserIdx = (currentReverserIdx + 1) % REVERSER_STATES.length;
+        updateHardwareControls();
+      });
+
+      document.querySelectorAll('[data-hw-btn]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const name = el.getAttribute('data-hw-btn');
+          if (name) showToast(name + ' を押下しました（BVE設定から割当変更可能）');
+        });
       });
 
       document.querySelectorAll('.copy-btn').forEach((btn) => {
@@ -794,6 +1270,8 @@
         });
       });
 
+      buildNotchCassetteSvg();
+      updateHardwareControls();
       renderPresetButtons();
       renderSimulator();
       renderFaq();
