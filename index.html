@@ -76,6 +76,33 @@
 
   <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 space-y-12">
 
+    <!-- Prominent Showcase: Built with Gemini NEON4(Task) -->
+    <section id="built-with-gemini-neon4-task" aria-label="Gemini NEON4(Task)による制作の明記">
+      <div class="relative overflow-hidden rounded-2xl border-2 border-cyan-400/70 bg-gradient-to-r from-indigo-950/95 via-slate-900/95 to-cyan-950/90 p-5 sm:p-7 shadow-[0_0_32px_rgba(34,211,238,0.28)]">
+        <div class="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-cyan-400/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-fuchsia-500/20 blur-3xl"></div>
+        <div class="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/70 bg-gradient-to-r from-cyan-400 via-sky-300 to-fuchsia-300 px-3.5 py-1 text-xs sm:text-sm font-black tracking-wide text-slate-950 shadow-md">
+                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+                <span>BUILT WITH Gemini NEON4(Task)</span>
+              </span>
+              <span class="inline-flex items-center rounded-full border border-fuchsia-400/45 bg-fuchsia-500/15 px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-fuchsia-200">AI駆動フル開発・総デバッグ検証</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-white leading-snug">
+              <span class="inline-block">本プラグイン＆配布ページは</span><br class="sm:hidden">
+              <span class="inline-block bg-gradient-to-r from-cyan-300 via-sky-300 to-fuchsia-300 bg-clip-text text-transparent">Gemini NEON4(Task)</span><span class="inline-block">で作成しました</span>
+            </h2>
+            <p class="text-xs sm:text-sm md:text-[15px] leading-relaxed text-slate-200">
+              <span class="inline-block"><strong class="whitespace-nowrap text-cyan-200">MTCforUnicornCATS v2.2.5.1</strong> の設計・実装・検証から、</span><span class="inline-block">ドキュメント整備・本配布ページの制作まで、</span><br>
+              <span class="inline-block">すべて <strong class="whitespace-nowrap text-white">Gemini NEON4(Task)</strong> を使用して</span><span class="inline-block">構築しています。</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Top Notice: No modification of vehicle or route data -->
     <section id="no-data-edit" aria-label="車両データ・路線データ非改変の明記" class="rounded-2xl border border-emerald-500/45 bg-gradient-to-r from-emerald-950/75 via-slate-900/95 to-teal-950/60 p-4 sm:p-5 shadow-lg">
       <div class="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -95,10 +122,11 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="rounded-full border border-sky-400/40 bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">関連プラグイン</span>
+              <span class="rounded-full border border-teal-400/40 bg-teal-500/15 px-2.5 py-0.5 text-[11px] font-bold text-teal-300">v1.1.2</span>
               <span class="text-sm sm:text-base font-extrabold text-white">UnicornWindowView（UWV）公式公開ページ</span>
             </div>
             <p class="mt-1 text-xs sm:text-sm text-slate-300">
-              C-ATS 表示器・速度計・電流計・各種運転支援を別画面／スマホへリアルタイム表示する BveEX 拡張プラグインです。
+              C-ATS 表示器・速度計・電流計・MTC 実機モニター等をローカル PC／OBS・有線（USB/ADB）接続端末へリアルタイム表示する BveEX 拡張プラグインです（v1.1.2 で有線専用化・始発駅 戸開中発車防止補正に対応）。
             </p>
           </div>
         </div>
@@ -842,11 +870,14 @@
               <code class="font-mono-code text-teal-300">MTCforUnicornCATS.dll</code>・導入マニュアル PDF・技術仕様書 PDF・<code class="font-mono-code text-slate-200">README.txt</code> を一式収録しています。
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <button type="button" id="dl-zip-btn" class="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-3 text-sm font-extrabold text-slate-950 hover:bg-teal-400 active:scale-[0.99] transition shadow-lg shadow-teal-500/20">
-              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
-              <span>リリース ZIP をダウンロード (v2.2.5.1)</span>
-            </button>
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="dl-zip-btn" class="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-3 text-sm font-extrabold text-slate-950 hover:bg-teal-400 active:scale-[0.99] transition shadow-lg shadow-teal-500/20">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+                <span>リリース ZIP をダウンロード (v2.2.5.1)</span>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400">※ ボタンを押すと利用規約・ダウンロード前確認チェックボックスが表示されます。</p>
           </div>
         </div>
 
@@ -906,7 +937,7 @@
         <strong class="text-slate-200">MTCforUnicornCATS v2.2.5.1</strong> — Copyright &copy; 2026 LastNumber404
       </div>
       <div class="flex items-center gap-4">
-        <span>更新: 2026年12月16日 (JST)</span>
+        <span>更新: 2026年12月17日 (JST)</span>
         <a href="https://x.com/LastNumber_404" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 transition">不具合報告 (X DM)</a>
         <a href="#top" class="text-teal-400 hover:text-teal-300 transition">ページ上部へ</a>
       </div>
@@ -915,6 +946,63 @@
 
   <!-- Toast Notification -->
   <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 rounded-xl border border-teal-500/40 bg-slate-900/95 px-4 py-3 text-xs sm:text-sm font-medium text-slate-100 shadow-2xl backdrop-blur transition-all duration-200 max-w-sm"></div>
+
+  <!-- 利用規約・ダウンロード前確認モーダル -->
+  <div id="terms-modal" style="display:none;" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title">
+    <div class="relative w-full max-w-2xl rounded-2xl border border-teal-500/45 bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-800 bg-slate-950/80 px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center rounded-md bg-teal-500/20 border border-teal-400/40 px-2.5 py-0.5 text-xs font-extrabold text-teal-300">利用規約</span>
+          <h3 id="terms-modal-title" class="text-base sm:text-lg font-extrabold text-white">ダウンロード前の利用規約・確認事項</h3>
+        </div>
+        <button type="button" id="terms-close-x" aria-label="閉じる" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div class="rounded-xl border border-slate-700/80 bg-slate-950/80 p-4 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2.5 max-h-52 overflow-y-auto">
+          <p class="font-bold text-white">MTCforUnicornCATS v2.2.5.1 利用規約</p>
+          <p><strong class="text-cyan-300">1. 制作環境について：</strong>本プラグイン（ソースコード・技術仕様書・導入マニュアル・配布ページを含む）は、<strong>Gemini NEON4(Task)</strong> を使用して作成されています。</p>
+          <p><strong class="text-emerald-300">2. 車両データ・路線データの非改変：</strong>本プラグインは、他作者様の車両データ・路線データに対して、いかなる編集・改変・削除も一切行いません。</p>
+          <p><strong class="text-teal-300">3. 禁止事項・ガイドライン準拠：</strong>Bve trainsim 制作・公開ガイドラインに準拠します。本プラグインおよび同梱ファイルの無断転載・再配布・改変配布を禁止します。</p>
+          <p><strong class="text-amber-300">4. 免責事項・動作要件：</strong>本プラグインの使用は自己責任とし、使用により生じたいかなる損害についても作者は一切の責任を負いません。動作には BveEX および Unicorn式C-ATS プラグイン（初回のみ Zadig による WinUSB ドライバ適用）が必須です（NNN2・その他プラグイン非対応）。</p>
+          <p><strong class="text-slate-200">5. お問い合わせ：</strong>不具合報告やご質問は X（@LastNumber_404）の DM までご連絡ください。</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <p id="terms-progress" class="text-xs font-bold text-amber-300">
+            以下のチェックボックスをすべて選択するとダウンロード可能になります（0 / 3 確認済み）
+          </p>
+
+          <label class="flex items-start gap-3 rounded-xl border border-slate-700/80 bg-slate-950/60 p-3 hover:border-teal-500/50 cursor-pointer transition">
+            <input type="checkbox" class="terms-check mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 bg-slate-900 text-teal-500 focus:ring-teal-400">
+            <span class="text-xs sm:text-sm text-slate-200 leading-snug">利用規約（無断再配布禁止・免責事項・自己責任での使用）を読み、同意しました。</span>
+          </label>
+
+          <label class="flex items-start gap-3 rounded-xl border border-slate-700/80 bg-slate-950/60 p-3 hover:border-teal-500/50 cursor-pointer transition">
+            <input type="checkbox" class="terms-check mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 bg-slate-900 text-teal-500 focus:ring-teal-400">
+            <span class="text-xs sm:text-sm text-slate-200 leading-snug">本プラグインが車両データ・路線データの編集を行わないこと、および BveEX・Unicorn式C-ATS プラグイン専用（NNN2 等非対応）であることを理解しました。</span>
+          </label>
+
+          <label class="flex items-start gap-3 rounded-xl border border-cyan-500/50 bg-cyan-950/25 p-3 hover:border-cyan-400 cursor-pointer transition">
+            <input type="checkbox" class="terms-check mt-0.5 h-4 w-4 shrink-0 rounded border-cyan-400 bg-slate-900 text-cyan-400 focus:ring-cyan-400">
+            <span class="text-xs sm:text-sm font-bold text-cyan-200 leading-snug">Gemini NEON4(Task) で作成されたことを理解した。</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 border-t border-slate-800 bg-slate-950/80 px-5 py-4">
+        <button type="button" id="terms-cancel-btn" class="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+          キャンセル
+        </button>
+        <button type="button" id="terms-confirm-download" disabled class="rounded-xl bg-gradient-to-r from-teal-500 to-sky-500 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-slate-950 shadow-lg transition hover:from-teal-400 hover:to-sky-400 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:from-teal-500 disabled:hover:to-sky-500">
+          同意してダウンロード
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- /利用規約モーダル -->
 
   <script>
     const RELEASE_FILES = {
@@ -1415,7 +1503,66 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('dl-zip-btn').addEventListener('click', () => triggerReleaseDownload('zip', 'リリース ZIP (v2.2.5.1)'));
+      (function initTermsModal() {
+        const openBtn = document.getElementById('dl-zip-btn');
+        const modal = document.getElementById('terms-modal');
+        const closeX = document.getElementById('terms-close-x');
+        const cancelBtn = document.getElementById('terms-cancel-btn');
+        const confirmBtn = document.getElementById('terms-confirm-download');
+        const progressEl = document.getElementById('terms-progress');
+        const checks = Array.from(document.querySelectorAll('#terms-modal .terms-check'));
+        if (!openBtn || !modal || !confirmBtn || checks.length === 0) return;
+
+        function updateState() {
+          const checkedCount = checks.filter((c) => c.checked).length;
+          const allChecked = checkedCount === checks.length;
+          confirmBtn.disabled = !allChecked;
+          if (progressEl) {
+            if (allChecked) {
+              progressEl.textContent = 'すべての確認が完了しました（' + checkedCount + ' / ' + checks.length + ' 確認済み）';
+              progressEl.className = 'text-xs font-bold text-emerald-300';
+            } else {
+              progressEl.textContent = '以下のチェックボックスをすべて選択するとダウンロード可能になります（' + checkedCount + ' / ' + checks.length + ' 確認済み）';
+              progressEl.className = 'text-xs font-bold text-amber-300';
+            }
+          }
+        }
+
+        function openModal() {
+          checks.forEach((c) => { c.checked = false; });
+          updateState();
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          modal.style.display = 'flex';
+          document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          modal.style.display = 'none';
+          document.body.style.overflow = '';
+        }
+
+        openBtn.addEventListener('click', openModal);
+        checks.forEach((c) => c.addEventListener('change', updateState));
+        if (closeX) closeX.addEventListener('click', closeModal);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        });
+        confirmBtn.addEventListener('click', () => {
+          if (!checks.every((c) => c.checked)) {
+            updateState();
+            return;
+          }
+          closeModal();
+          triggerReleaseDownload('zip', 'リリース ZIP (v2.2.5.1)');
+        });
+      })();
       // 導入マニュアル PDF・技術仕様書 PDF は直接ブラウザ閲覧（新規タブ）リンクで提供
 
       const toggleDoor = () => {
